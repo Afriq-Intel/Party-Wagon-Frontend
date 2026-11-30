@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { useMemo } from "react";
 import { useCart } from "@/lib/cart/cart-context";
 import { cartLineKey } from "@/lib/catalogue/variants";
@@ -9,6 +11,7 @@ import { CartOrderSummary } from "@/components/cart/CartOrderSummary";
 
 export function CartView() {
   const { items, itemCount, hydrated, setQuantity, removeItem } = useCart();
+  const isEmpty = items.length === 0;
 
   const subtotalGhs = useMemo(
     () => items.reduce((sum, line) => sum + line.priceGhs * line.quantity, 0),
@@ -34,6 +37,23 @@ export function CartView() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      {isEmpty ? (
+        <Link
+          href="/"
+          aria-label="Back to Party Wagon home"
+          className="mb-6 inline-block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster sm:mb-8"
+        >
+          <Image
+            src="/assets/brand/logo-dark.svg"
+            alt="Party Wagon"
+            width={220}
+            height={60}
+            priority
+            className="h-12 w-auto sm:h-14"
+          />
+        </Link>
+      ) : null}
+
       <header>
         <p className="font-outfit text-xs font-semibold uppercase tracking-[0.16em] text-blue-lagoon">
           Your wagon
@@ -41,7 +61,7 @@ export function CartView() {
         <h1 className="mt-2 font-oswald text-[clamp(2rem,8vw,3rem)] font-bold uppercase leading-tight tracking-wide text-midnight-party">
           Cart
         </h1>
-        {items.length > 0 ? (
+        {!isEmpty ? (
           <p className="mt-2 font-outfit text-base text-midnight-party/65">
             {itemCount === 1
               ? "1 item ready for checkout"
@@ -50,7 +70,7 @@ export function CartView() {
         ) : null}
       </header>
 
-      {items.length === 0 ? (
+      {isEmpty ? (
         <div className="mt-10">
           <CartEmpty />
         </div>

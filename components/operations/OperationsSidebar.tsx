@@ -13,6 +13,7 @@ import {
   type OperationsNavChild,
   type OperationsNavItem,
 } from "@/lib/operations/nav";
+import { useOperationsOrders } from "@/lib/operations/orders-context";
 import { usePartnerApplications } from "@/lib/operations/partner-applications-context";
 
 type MobileSidebarProps = {
@@ -24,12 +25,18 @@ const SIDEBAR_WIDTH_CLASS = "w-[272px]";
 
 function resolveNavChildBadge(
   child: OperationsNavChild,
-  pendingPartnerApplications: number,
+  counts: {
+    pendingPartnerApplications: number;
+    awaitingOrders: number;
+  },
 ): number | undefined {
   if (child.badgeSource === "partner-applications-pending") {
-    return pendingPartnerApplications > 0
-      ? pendingPartnerApplications
+    return counts.pendingPartnerApplications > 0
+      ? counts.pendingPartnerApplications
       : undefined;
+  }
+  if (child.badgeSource === "orders-awaiting-review") {
+    return counts.awaitingOrders > 0 ? counts.awaitingOrders : undefined;
   }
   return typeof child.badge === "number" ? child.badge : undefined;
 }
@@ -43,6 +50,7 @@ function NavItem({
 }) {
   const pathname = usePathname();
   const { pendingCount } = usePartnerApplications();
+  const { awaitingReviewCount } = useOperationsOrders();
   const hasChildren = Boolean(item.children?.length);
   const childActive = item.children?.some((child) =>
     isOperationsRouteActive(pathname, child.href),
@@ -84,7 +92,10 @@ function NavItem({
               const childImplemented = IMPLEMENTED_OPERATIONS_ROUTES.has(
                 child.href,
               );
-              const badge = resolveNavChildBadge(child, pendingCount);
+              const badge = resolveNavChildBadge(child, {
+                pendingPartnerApplications: pendingCount,
+                awaitingOrders: awaitingReviewCount,
+              });
               const className = `flex items-center justify-between gap-2 rounded-lg px-3 py-2 font-outfit text-[12.5px] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster ${
                 childIsActive
                   ? "bg-midnight-party text-white"

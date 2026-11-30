@@ -89,7 +89,7 @@ function BookingActionsMenu({
       <Link
         href={`/partner/bookings/${booking.id}`}
         title="View booking"
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster lg:h-8 lg:w-8"
       >
         <Eye size={15} aria-hidden="true" />
         <span className="sr-only">View {booking.reference}</span>
@@ -100,7 +100,7 @@ function BookingActionsMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster lg:h-8 lg:w-8"
         onClick={(event) => {
           event.stopPropagation();
           setOpen((prev) => !prev);
@@ -347,7 +347,7 @@ export function PartnerBookingsPage() {
           </div>
         ) : (
           <>
-            <div className="hidden overflow-x-auto overflow-y-visible xl:block">
+            <div className="hidden overflow-x-auto overflow-y-visible lg:block">
               <table className="min-w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-black/5 bg-[#fbf8fa]">
@@ -453,7 +453,7 @@ export function PartnerBookingsPage() {
               </table>
             </div>
 
-            <ul className="divide-y divide-black/5 xl:hidden">
+            <ul className="divide-y divide-black/5 lg:hidden">
               {paged.items.map((booking) => (
                 <li key={booking.id} className="p-4">
                   <div className="flex items-start gap-3">

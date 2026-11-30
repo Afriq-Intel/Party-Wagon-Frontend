@@ -13,15 +13,16 @@ import {
   getStoredTokens,
   persistTokens,
 } from "@/lib/auth/session";
-import type {
-  AuthApiErrorBody,
-  AuthTokens,
-  AuthUser,
-  LoginResponse,
-  RefreshTokenResponse,
+import {
+  PASSWORD_CHANGE_REQUIRED,
+  type AuthApiErrorBody,
+  type AuthTokens,
+  type AuthUser,
+  type LoginResponse,
+  type RefreshTokenResponse,
 } from "@/lib/auth/types";
 
-export { AuthApiError };
+export { AuthApiError, PASSWORD_CHANGE_REQUIRED };
 
 function getApiBaseUrl(): string {
   const base = process.env.NEXT_PUBLIC_API_URL?.trim();
@@ -34,6 +35,20 @@ function getApiBaseUrl(): string {
   return base.replace(/\/$/, "");
 }
 
+function extractErrorCode(body: AuthApiErrorBody | null): string | undefined {
+  if (!body) return undefined;
+  if (typeof body.code === "string" && body.code.trim()) {
+    return body.code.trim();
+  }
+  const candidates = [body.error, body.message];
+  for (const value of candidates) {
+    if (typeof value === "string" && value.trim() === PASSWORD_CHANGE_REQUIRED) {
+      return PASSWORD_CHANGE_REQUIRED;
+    }
+  }
+  return undefined;
+}
+
 async function parseError(response: Response): Promise<AuthApiError> {
   let body: AuthApiErrorBody | null = null;
   try {
@@ -42,16 +57,56 @@ async function parseError(response: Response): Promise<AuthApiError> {
     body = null;
   }
 
-  const message =
-    body?.error ||
-    body?.message ||
-    (response.status === 401
-      ? "Invalid email or password"
-      : response.status === 403
-        ? "Account is not active"
-        : `Request failed (${response.status})`);
+  const code = extractErrorCode(body);
+  const rawMessage = body?.error || body?.message;
 
-  return new AuthApiError(message, response.status, body?.details);
+  let message: string;
+  if (response.status === 401) {
+    message =
+      rawMessage && rawMessage !== PASSWORD_CHANGE_REQUIRED
+        ? rawMessage
+        : "Invalid email or password";
+  } else if (response.status === 403) {
+    if (code === PASSWORD_CHANGE_REQUIRED) {
+      message =
+        rawMessage && rawMessage !== PASSWORD_CHANGE_REQUIRED
+          ? rawMessage
+          : "Password change required before you can continue.";
+    } else {
+      message = rawMessage || "Account is not active";
+    }
+  } else {
+    message = rawMessage || `Request failed (${response.status})`;
+  }
+
+  return new AuthApiError(message, response.status, body?.details, code);
+}
+
+/** Accept the contracted flat token body; tolerate a legacy nested `tokens` wrapper. */
+function parseAuthTokens(data: unknown): AuthTokens | null {
+  if (!data || typeof data !== "object") return null;
+
+  const record = data as Record<string, unknown>;
+  const nested =
+    record.tokens && typeof record.tokens === "object"
+      ? (record.tokens as Record<string, unknown>)
+      : null;
+
+  const accessToken =
+    typeof record.accessToken === "string"
+      ? record.accessToken
+      : typeof nested?.accessToken === "string"
+        ? nested.accessToken
+        : null;
+  const refreshToken =
+    typeof record.refreshToken === "string"
+      ? record.refreshToken
+      : typeof nested?.refreshToken === "string"
+        ? nested.refreshToken
+        : null;
+
+  if (!accessToken || !refreshToken) return null;
+  return { accessToken, refreshToken };
 }
 
 async function requestJson<T>(
@@ -95,7 +150,7 @@ async function requestJson<T>(
   return (await response.json()) as T;
 }
 
-/** POST /auth/login — body: { email, password } */
+/** POST /auth/login — body: { email, password }; 200: { accessToken, refreshToken } */
 export async function loginWithEmailPassword(
   email: string,
   password: string,
@@ -109,11 +164,12 @@ export async function loginWithEmailPassword(
     body: JSON.stringify({ email, password }),
   });
 
-  if (!data?.tokens?.accessToken || !data?.tokens?.refreshToken) {
+  const tokens = parseAuthTokens(data);
+  if (!tokens) {
     throw new AuthApiError("Login response was missing tokens", 500);
   }
 
-  return data.tokens;
+  return tokens;
 }
 
 /** GET /auth/me — Authorization: Bearer <accessToken> */
@@ -145,12 +201,13 @@ export async function refreshAuthTokens(): Promise<AuthTokens> {
     throw new AuthApiError("No refresh token available", 401);
   }
 
-  const tokens = await requestJson<RefreshTokenResponse>("/auth/token/refresh", {
+  const data = await requestJson<RefreshTokenResponse>("/auth/token/refresh", {
     method: "POST",
     body: JSON.stringify({ refreshToken: stored.refreshToken }),
   });
 
-  if (!tokens?.accessToken || !tokens?.refreshToken) {
+  const tokens = parseAuthTokens(data);
+  if (!tokens) {
     throw new AuthApiError("Refresh response was missing tokens", 500);
   }
 

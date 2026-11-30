@@ -92,7 +92,7 @@ function HeaderChrome() {
           </Link>
           <button
             type="button"
-            className="inline-flex items-center justify-center rounded-full border border-white/40 p-2 lg:hidden"
+            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-full border border-white/40 lg:hidden"
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}

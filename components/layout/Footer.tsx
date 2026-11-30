@@ -21,7 +21,7 @@ export function Footer() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
           {FOOTER_GROUPS.map((group) => (
             <div key={group.title}>
               <h2 className="mb-3 font-outfit text-xs font-semibold uppercase tracking-[0.16em] text-lemon-twist">
@@ -52,14 +52,14 @@ export function Footer() {
           <div className="flex items-center gap-3">
             <Link
               href="/account"
-              className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 font-outfit text-xs font-semibold uppercase tracking-wide text-midnight-party transition hover:bg-lemon-twist"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2.5 font-outfit text-xs font-semibold uppercase tracking-wide text-midnight-party transition hover:bg-lemon-twist"
             >
               <User size={14} aria-hidden="true" />
               Account
             </Link>
             <Link
               href="/cart"
-              className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 font-outfit text-xs font-semibold uppercase tracking-wide text-midnight-party transition hover:bg-lemon-twist"
+              className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-2.5 font-outfit text-xs font-semibold uppercase tracking-wide text-midnight-party transition hover:bg-lemon-twist"
             >
               <ShoppingBag size={14} aria-hidden="true" />
               Cart

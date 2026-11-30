@@ -179,7 +179,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
               type="button"
               onClick={handleAdd}
               disabled={!canAdd}
-              className={`inline-flex min-w-[12rem] flex-1 items-center justify-center gap-2 rounded-lg px-5 py-3.5 font-outfit text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none ${
+              className={`inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-lg px-5 py-3.5 font-outfit text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-[12rem] sm:flex-none ${
                 added
                   ? "bg-blue-lagoon text-white"
                   : "bg-midnight-party text-white hover:bg-[#4a1a52]"

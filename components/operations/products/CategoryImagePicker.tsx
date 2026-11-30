@@ -181,7 +181,7 @@ export function CategoryImagePicker({
         <p className="mb-1.5 font-outfit text-[11px] font-semibold uppercase tracking-wide text-midnight-party/45">
           Or choose from gallery
         </p>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-5">
           {MOCK_CATEGORY_IMAGE_POOL.map((url) => {
             const selected = value === url;
             return (

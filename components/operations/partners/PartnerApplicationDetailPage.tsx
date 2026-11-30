@@ -132,16 +132,17 @@ export function PartnerApplicationDetailPage({
 }: {
   applicationId: string;
 }) {
-  const { getApplication, applyDecision } = usePartnerApplications();
-  const [loading, setLoading] = useState(true);
+  const {
+    getApplication,
+    applyDecision,
+    loadStatus,
+    loadError,
+    refreshApplications,
+  } = usePartnerApplications();
   const [notice, setNotice] = useState<string | null>(null);
   const [dialog, setDialog] = useState<ReviewDialog | null>(null);
-
-  useEffect(() => {
-    setLoading(true);
-    const timer = window.setTimeout(() => setLoading(false), 400);
-    return () => window.clearTimeout(timer);
-  }, [applicationId]);
+  const loading = loadStatus === "loading";
+  const hasError = loadStatus === "error";
 
   useEffect(() => {
     if (!notice) return;
@@ -161,6 +162,38 @@ export function PartnerApplicationDetailPage({
         <p className="font-outfit text-sm text-midnight-party/60">
           Loading application…
         </p>
+      </main>
+    );
+  }
+
+  if (hasError) {
+    return (
+      <main className="mx-auto flex w-full max-w-[1100px] flex-1 flex-col gap-4 px-4 py-8 sm:px-6 lg:px-8">
+        <Link
+          href="/operations/partners/applications"
+          className="inline-flex items-center gap-2 self-start font-outfit text-[13px] font-semibold text-lilac-luster transition hover:text-midnight-party"
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          Back to applications
+        </Link>
+        <div className={`${cardClass} px-5 py-12 text-center`}>
+          <p className="font-oswald text-xl font-bold uppercase text-midnight-party">
+            Couldn’t load application
+          </p>
+          <p className="mt-2 font-outfit text-sm text-midnight-party/55">
+            {loadError ??
+              "The partner requests API did not return data. Mock rows are not shown when the live request fails."}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              void refreshApplications();
+            }}
+            className="mt-5 inline-flex rounded-full border border-midnight-party/15 px-4 py-2 font-outfit text-[12.5px] font-semibold text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster"
+          >
+            Try again
+          </button>
+        </div>
       </main>
     );
   }

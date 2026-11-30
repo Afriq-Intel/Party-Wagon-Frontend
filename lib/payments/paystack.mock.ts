@@ -1,11 +1,12 @@
 /**
  * MOCK Paystack initialization — frontend UI only.
  *
- * Does NOT call Paystack, does NOT redirect to a live checkout URL,
- * and does NOT invent a successful payment. Replace via
- * `lib/payments/paystack-client.ts` when the backend init endpoint exists.
+ * Does NOT call Paystack and does NOT redirect to a live checkout URL.
+ * Returns `mock_success` so the payment page can create a local mock order
+ * for Ops review (PW-018). No real charge is made.
  *
- * Secret keys must never appear in this file or any frontend module.
+ * Replace via `lib/payments/paystack-client.ts` when the backend init
+ * endpoint exists. Secret keys must never appear in this file.
  */
 
 import type {
@@ -17,9 +18,15 @@ export const MOCK_PAYSTACK_PROVIDER_ID = "mock-paystack-init-ui";
 
 const MOCK_INIT_DELAY_MS = 700;
 
+function buildMockPaymentReference(): string {
+  const stamp = Date.now().toString(36).toUpperCase();
+  const rand = Math.random().toString(36).slice(2, 8).toUpperCase();
+  return `PSK_MOCK_${stamp}_${rand}`;
+}
+
 /**
- * Simulates waiting on a backend "initialize transaction" call.
- * Always returns `pending_backend` — never a fake authorization URL.
+ * Simulates waiting on a backend "initialize transaction" call, then
+ * completes a mock payment so order creation can be exercised end-to-end.
  */
 export async function mockInitializePaystackPayment(
   _request: InitializePaystackPaymentRequest,
@@ -29,8 +36,10 @@ export async function mockInitializePaystackPayment(
   });
 
   return {
-    status: "pending_backend",
+    status: "mock_success",
+    paymentReference: buildMockPaymentReference(),
+    channel: "mobile_money",
     message:
-      "Paystack Checkout is not connected yet. The backend still needs to initialize the transaction and return an authorization URL. No payment was started.",
+      "Mock Paystack checkout complete. No real charge was made. Your order was created for Operations review.",
   };
 }

@@ -98,8 +98,7 @@ export function PaymentOrderSummary({
         type="button"
         onClick={onPay}
         disabled={payDisabled || paying}
-        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 font-outfit text-sm font-semibold uppercase tracking-wide text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00C3F7] disabled:cursor-not-allowed disabled:opacity-55"
-        style={{ backgroundColor: "#0A2540" }}
+        className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-midnight-party px-6 py-3.5 font-outfit text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-lilac-luster focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster disabled:cursor-not-allowed disabled:opacity-50"
       >
         {paying ? (
           <>
@@ -108,15 +107,16 @@ export function PaymentOrderSummary({
               className="animate-spin"
               aria-hidden="true"
             />
-            Connecting to Paystack…
+            Starting payment…
           </>
         ) : (
-          <>Pay with Paystack · {formatGhs(totalGhs)}</>
+          <>Proceed to payment</>
         )}
       </button>
 
       <p className="mt-3 text-center font-outfit text-xs leading-relaxed text-midnight-party/50">
-        Secured by Paystack. Secret keys stay on the server — never in this app.
+        You&apos;ll complete payment securely on our payment partner&apos;s
+        site. Order total stays {formatGhs(totalGhs)}.
       </p>
 
       <Link

@@ -22,6 +22,8 @@ import {
   type QuickActionIcon,
 } from "@/lib/data/operations-dashboard";
 import { IMPLEMENTED_OPERATIONS_ROUTES } from "@/lib/operations/nav";
+import { useOperationsInventory } from "@/lib/operations/use-operations-inventory";
+import { useOperationsOrders } from "@/lib/operations/orders-context";
 
 type DashboardIcon = ComponentType<
   SVGProps<SVGSVGElement> & { size?: number; strokeWidth?: number }
@@ -44,6 +46,15 @@ const QUICK_ACTION_ICONS: Record<QuickActionIcon, DashboardIcon> = {
 const cardClass =
   "rounded-2xl border border-black/5 bg-white shadow-[0_10px_28px_rgba(51,16,56,0.05)]";
 
+function isImplementedOperationsHref(href: string): boolean {
+  const path = href.split("?")[0]?.split("#")[0] ?? href;
+  if (IMPLEMENTED_OPERATIONS_ROUTES.has(path)) return true;
+  for (const route of IMPLEMENTED_OPERATIONS_ROUTES) {
+    if (path.startsWith(`${route}/`)) return true;
+  }
+  return false;
+}
+
 function SoftLink({
   href,
   className,
@@ -53,7 +64,7 @@ function SoftLink({
   className?: string;
   children: ReactNode;
 }) {
-  const implemented = IMPLEMENTED_OPERATIONS_ROUTES.has(href);
+  const implemented = isImplementedOperationsHref(href);
 
   if (!implemented) {
     return (
@@ -70,12 +81,23 @@ function SoftLink({
   );
 }
 
+function formatDashboardCount(value: number): string {
+  return String(Math.max(0, value)).padStart(2, "0");
+}
+
 export function OperationsDashboard() {
   const { user } = useAuth();
+  const { awaitingReviewCount } = useOperationsOrders();
+  const { summary: inventorySummary } = useOperationsInventory();
   const firstName =
     user?.profile?.preferred_name ||
     user?.profile?.first_name ||
     "there";
+  const awaitingOrdersLabel = formatDashboardCount(awaitingReviewCount);
+  // Same Attention Required rule as Inventory & Stock (low + critical + out).
+  const inventoryAlertsLabel = formatDashboardCount(
+    inventorySummary.attentionRequired,
+  );
 
   return (
     <main className="mx-auto flex w-full min-w-0 max-w-[1400px] flex-1 flex-col gap-4 px-4 py-4 sm:gap-5 sm:px-6 sm:py-5 lg:px-8 lg:py-6">
@@ -108,7 +130,11 @@ export function OperationsDashboard() {
               {card.label}
             </p>
             <p className="mt-2.5 font-oswald text-[2.1rem] font-bold leading-none tracking-wide text-midnight-party sm:text-[2.25rem]">
-              {card.value}
+              {card.id === "orders-awaiting"
+                ? awaitingOrdersLabel
+                : card.id === "inventory-alerts"
+                  ? inventoryAlertsLabel
+                  : card.value}
             </p>
             <SoftLink
               href={card.href}
@@ -156,7 +182,7 @@ export function OperationsDashboard() {
             <h2 className="font-oswald text-base font-semibold uppercase tracking-wide text-midnight-party">
               Quick Actions
             </h2>
-            <div className="mt-3 grid grid-cols-2 gap-2.5">
+            <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {QUICK_ACTIONS.map((action) => {
                 const Icon = QUICK_ACTION_ICONS[action.icon] ?? Package;
                 return (
@@ -180,26 +206,41 @@ export function OperationsDashboard() {
               Needs Attention
             </h2>
             <ul className="mt-3 space-y-2.5">
-              {NEEDS_ATTENTION.map((item) => (
-                <li key={item.id}>
-                  <SoftLink
-                    href={item.href}
-                    className="flex items-start gap-3 rounded-xl px-0.5 py-1 transition hover:bg-[#fbf8fa]"
-                  >
-                    <span className="inline-flex min-w-9 shrink-0 items-center justify-center rounded-lg bg-midnight-party px-2 py-1.5 font-oswald text-sm font-semibold text-white">
-                      {item.count}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block font-outfit text-[13px] font-semibold text-midnight-party">
-                        {item.title}
+              {NEEDS_ATTENTION.map((item) => {
+                const countLabel =
+                  item.id === "att-orders"
+                    ? awaitingOrdersLabel
+                    : item.id === "att-inventory"
+                      ? inventoryAlertsLabel
+                      : item.count;
+                const description =
+                  item.id === "att-inventory"
+                    ? inventorySummary.attentionRequired > 0
+                      ? "Low, critical, and out-of-stock SKUs"
+                      : "No stock thresholds breached"
+                    : item.description;
+
+                return (
+                  <li key={item.id}>
+                    <SoftLink
+                      href={item.href}
+                      className="flex items-start gap-3 rounded-xl px-0.5 py-1 transition hover:bg-[#fbf8fa]"
+                    >
+                      <span className="inline-flex min-w-9 shrink-0 items-center justify-center rounded-lg bg-midnight-party px-2 py-1.5 font-oswald text-sm font-semibold text-white">
+                        {countLabel}
                       </span>
-                      <span className="mt-0.5 block font-outfit text-[12px] text-midnight-party/50">
-                        {item.description}
+                      <span className="min-w-0">
+                        <span className="block font-outfit text-[13px] font-semibold text-midnight-party">
+                          {item.title}
+                        </span>
+                        <span className="mt-0.5 block font-outfit text-[12px] text-midnight-party/50">
+                          {description}
+                        </span>
                       </span>
-                    </span>
-                  </SoftLink>
-                </li>
-              ))}
+                    </SoftLink>
+                  </li>
+                );
+              })}
             </ul>
           </article>
         </div>

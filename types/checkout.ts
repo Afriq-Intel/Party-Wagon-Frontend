@@ -176,6 +176,16 @@ export type InitializePaystackPaymentResult =
       message: string;
     }
   | {
+      /**
+       * Mock-only checkout completion. Never returned by a live Paystack client.
+       * Used to create a local mock order until backend payment verification exists.
+       */
+      status: "mock_success";
+      paymentReference: string;
+      channel: "mobile_money" | "card";
+      message: string;
+    }
+  | {
       status: "error";
       message: string;
     }
@@ -188,5 +198,6 @@ export type PaystackUiStatus =
   | "idle"
   | "loading"
   | "pending_backend"
+  | "mock_success"
   | "error"
   | "cancelled";

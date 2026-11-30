@@ -14,12 +14,13 @@ import {
   provisionPartnerAccountFromApplication,
   subscribePartnerStore,
 } from "@/lib/auth/partner-mock-store";
+import { AuthApiError } from "@/lib/auth/api-error";
 import {
   clonePartnerApplication,
   countPendingPartnerApplications,
   countTotalPartnerApplications,
-  createMockPartnerApplications,
 } from "@/lib/data/operations-partner-applications";
+import { fetchPartnerRequests } from "@/lib/partners/api";
 import type {
   OperationsPartnerAccount,
   OperationsPartnerApplication,
@@ -27,12 +28,17 @@ import type {
   PartnerApplicationDecisionResult,
 } from "@/types/operations-partners";
 
+type PartnerApplicationsLoadStatus = "loading" | "ready" | "error";
+
 type PartnerApplicationsContextValue = {
   applications: OperationsPartnerApplication[];
   partners: OperationsPartnerAccount[];
   totalCount: number;
   pendingCount: number;
   partnerDirectoryCount: number;
+  loadStatus: PartnerApplicationsLoadStatus;
+  loadError: string | null;
+  refreshApplications: () => Promise<void>;
   getApplication: (
     applicationId: string,
   ) => OperationsPartnerApplication | undefined;
@@ -54,10 +60,35 @@ export function PartnerApplicationsProvider({
 }: {
   children: ReactNode;
 }) {
-  const [applications, setApplications] = useState(
-    createMockPartnerApplications,
-  );
+  const [applications, setApplications] = useState<
+    OperationsPartnerApplication[]
+  >([]);
   const [partners, setPartners] = useState(getPartnerAccountsSnapshot);
+  const [loadStatus, setLoadStatus] =
+    useState<PartnerApplicationsLoadStatus>("loading");
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const refreshApplications = useCallback(async () => {
+    setLoadStatus("loading");
+    setLoadError(null);
+    try {
+      const next = await fetchPartnerRequests();
+      setApplications(next);
+      setLoadStatus("ready");
+    } catch (error) {
+      setApplications([]);
+      setLoadStatus("error");
+      setLoadError(
+        error instanceof AuthApiError
+          ? error.message
+          : "Unable to load partner requests.",
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshApplications();
+  }, [refreshApplications]);
 
   useEffect(() => {
     return subscribePartnerStore(() => {
@@ -151,6 +182,9 @@ export function PartnerApplicationsProvider({
       totalCount,
       pendingCount,
       partnerDirectoryCount,
+      loadStatus,
+      loadError,
+      refreshApplications,
       getApplication,
       getPartner,
       getPartnerByApplicationId,
@@ -162,6 +196,9 @@ export function PartnerApplicationsProvider({
       totalCount,
       pendingCount,
       partnerDirectoryCount,
+      loadStatus,
+      loadError,
+      refreshApplications,
       getApplication,
       getPartner,
       getPartnerByApplicationId,

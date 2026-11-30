@@ -8,7 +8,7 @@ import { PaymentView } from "@/components/payment/PaymentView";
 export const metadata: Metadata = {
   title: "Payment | Party Wagon",
   description:
-    "Review your Party Wagon order and pay securely with Paystack when checkout is connected.",
+    "Review your Party Wagon order and proceed to secure payment checkout.",
 };
 
 function PaymentFallback() {

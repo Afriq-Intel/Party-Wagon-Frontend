@@ -11,8 +11,10 @@ export type OperationsNavChild = {
   label: string;
   href: string;
   badge?: number;
-  /** When set, sidebar resolves the badge from live mock application state. */
-  badgeSource?: "partner-applications-pending";
+  /** When set, sidebar resolves the badge from live mock queue state. */
+  badgeSource?:
+    | "partner-applications-pending"
+    | "orders-awaiting-review";
 };
 
 export type OperationsNavItem = {
@@ -52,7 +54,7 @@ export const OPERATIONS_NAV: OperationsNavItem[] = [
         id: "order-review",
         label: "Order Review",
         href: "/operations/orders/review",
-        badge: 12,
+        badgeSource: "orders-awaiting-review",
       },
       {
         id: "order-history",
@@ -132,8 +134,12 @@ export const OPERATIONS_NAV: OperationsNavItem[] = [
 /** Routes that currently have a real page implementation. */
 export const IMPLEMENTED_OPERATIONS_ROUTES = new Set([
   "/operations/dashboard",
+  "/operations/orders",
+  "/operations/orders/review",
+  "/operations/orders/history",
   "/operations/products",
   "/operations/products/new",
+  "/operations/inventory",
   "/operations/partners",
   "/operations/partners/applications",
   "/operations/partners/directory",
@@ -143,10 +149,11 @@ export function isOperationsRouteActive(
   pathname: string,
   href: string,
 ): boolean {
-  // Exact-only hubs so nested partner/application routes don't double-highlight.
+  // Exact-only hubs so nested partner/orders child routes don't double-highlight.
   if (
     href === "/operations/dashboard" ||
-    href === "/operations/partners"
+    href === "/operations/partners" ||
+    href === "/operations/orders"
   ) {
     return pathname === href;
   }

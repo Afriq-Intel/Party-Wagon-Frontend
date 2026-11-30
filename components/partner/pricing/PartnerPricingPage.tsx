@@ -88,7 +88,7 @@ function PackageActionsMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster lg:h-8 lg:w-8"
         onClick={() => setOpen((prev) => !prev)}
       >
         <MoreHorizontal size={15} aria-hidden="true" />
@@ -456,7 +456,7 @@ export function PartnerPricingPage() {
           </div>
         ) : (
           <>
-            <div className="hidden overflow-x-auto xl:block">
+            <div className="hidden overflow-x-auto lg:block">
               <table className="min-w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-black/5 bg-[#fbf8fa]">
@@ -539,7 +539,7 @@ export function PartnerPricingPage() {
               </table>
             </div>
 
-            <ul className="divide-y divide-black/5 xl:hidden">
+            <ul className="divide-y divide-black/5 lg:hidden">
               {rows.map(({ key, service, pkg }) => (
                 <li key={key} className="p-4">
                   <div className="flex items-start gap-3">

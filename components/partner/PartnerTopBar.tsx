@@ -87,37 +87,38 @@ export function PartnerTopBar({ onMenuClick }: PartnerTopBarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-black/5 bg-[#fbf8fa]/95 px-4 py-3 backdrop-blur sm:px-6 lg:px-8">
-      <button
-        type="button"
-        onClick={onMenuClick}
-        className="rounded-lg border border-midnight-party/10 bg-white p-2 text-midnight-party transition hover:border-radiant-rose/40 hover:text-radiant-rose focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster lg:hidden"
-        aria-label="Open navigation"
-      >
-        <Menu size={18} />
-      </button>
+    <header className="sticky top-0 z-30 border-b border-black/5 bg-[#fbf8fa]/95 px-4 py-3 backdrop-blur sm:px-6 lg:px-8">
+      <div className="flex items-center gap-2 sm:gap-3">
+        <button
+          type="button"
+          onClick={onMenuClick}
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-midnight-party/10 bg-white text-midnight-party transition hover:border-radiant-rose/40 hover:text-radiant-rose focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster lg:hidden"
+          aria-label="Open navigation"
+        >
+          <Menu size={18} />
+        </button>
 
-      <div className="mx-auto flex min-w-0 flex-1 justify-center px-1 sm:px-4">
-        <label className="relative w-full max-w-[420px]">
-          <span className="sr-only">Search workspace</span>
-          <Search
-            size={16}
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-midnight-party/40"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder={
-              dashboardCopy?.searchPlaceholder ?? "Search anything..."
-            }
-            className="w-full rounded-full border border-midnight-party/10 bg-white py-2.5 pl-10 pr-4 font-outfit text-[13px] text-midnight-party placeholder:text-midnight-party/40 transition focus:border-lilac-luster/50 focus:outline-none focus:ring-2 focus:ring-lilac-luster/20"
-          />
-        </label>
-      </div>
+        <div className="mx-auto hidden min-w-0 flex-1 justify-center px-1 sm:flex sm:px-4">
+          <label className="relative w-full max-w-[420px]">
+            <span className="sr-only">Search workspace</span>
+            <Search
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-midnight-party/40"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder={
+                dashboardCopy?.searchPlaceholder ?? "Search anything..."
+              }
+              className="w-full rounded-full border border-midnight-party/10 bg-white py-2.5 pl-10 pr-4 font-outfit text-[13px] text-midnight-party placeholder:text-midnight-party/40 transition focus:border-lilac-luster/50 focus:outline-none focus:ring-2 focus:ring-lilac-luster/20"
+            />
+          </label>
+        </div>
 
-      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:ml-0 sm:gap-3">
         <div className="relative" ref={notificationsRef}>
           <button
             type="button"
@@ -128,7 +129,7 @@ export function PartnerTopBar({ onMenuClick }: PartnerTopBarProps) {
               setNotificationsOpen((prev) => !prev);
               setProfileOpen(false);
             }}
-            className="relative rounded-full border border-midnight-party/10 bg-white p-2 text-midnight-party transition hover:border-radiant-rose/40 hover:text-radiant-rose focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster"
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-midnight-party/10 bg-white text-midnight-party transition hover:border-radiant-rose/40 hover:text-radiant-rose focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster"
             aria-label="Notifications"
           >
             <Bell size={17} />
@@ -139,7 +140,7 @@ export function PartnerTopBar({ onMenuClick }: PartnerTopBarProps) {
             <div
               id={notificationsId}
               role="menu"
-              className="absolute right-0 mt-2 w-[280px] overflow-hidden rounded-xl border border-black/8 bg-white shadow-[0_16px_40px_rgba(51,16,56,0.12)] sm:w-[320px]"
+              className="absolute right-0 z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-black/8 bg-white shadow-[0_16px_40px_rgba(51,16,56,0.12)]"
             >
               <div className="border-b border-black/5 px-4 py-3">
                 <p className="font-outfit text-sm font-semibold text-midnight-party">
@@ -179,7 +180,7 @@ export function PartnerTopBar({ onMenuClick }: PartnerTopBarProps) {
               setProfileOpen((prev) => !prev);
               setNotificationsOpen(false);
             }}
-            className="flex items-center gap-2 rounded-full border border-midnight-party/10 bg-white py-1 pl-1 pr-2.5 transition hover:border-radiant-rose/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster sm:pr-3"
+            className="flex min-h-10 items-center gap-2 rounded-full border border-midnight-party/10 bg-white py-1 pl-1 pr-2.5 transition hover:border-radiant-rose/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster sm:pr-3"
           >
             <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-midnight-party">
               <Image
@@ -204,7 +205,7 @@ export function PartnerTopBar({ onMenuClick }: PartnerTopBarProps) {
             <div
               id={profileId}
               role="menu"
-              className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-black/8 bg-white shadow-[0_16px_40px_rgba(51,16,56,0.12)]"
+              className="absolute right-0 z-40 mt-2 w-[min(14rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-black/8 bg-white shadow-[0_16px_40px_rgba(51,16,56,0.12)]"
             >
               <div className="flex items-center gap-3 border-b border-black/5 px-4 py-3">
                 <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-midnight-party">
@@ -239,6 +240,27 @@ export function PartnerTopBar({ onMenuClick }: PartnerTopBarProps) {
             </div>
           ) : null}
         </div>
+        </div>
+      </div>
+
+      <div className="mt-3 sm:hidden">
+        <label className="relative block w-full">
+          <span className="sr-only">Search workspace</span>
+          <Search
+            size={16}
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-midnight-party/40"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder={
+              dashboardCopy?.searchPlaceholder ?? "Search anything..."
+            }
+            className="w-full rounded-full border border-midnight-party/10 bg-white py-2.5 pl-10 pr-4 font-outfit text-[13px] text-midnight-party placeholder:text-midnight-party/40 transition focus:border-lilac-luster/50 focus:outline-none focus:ring-2 focus:ring-lilac-luster/20"
+          />
+        </label>
       </div>
     </header>
   );

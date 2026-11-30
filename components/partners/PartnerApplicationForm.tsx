@@ -20,11 +20,11 @@ import {
   PARTNER_DOCUMENT_ACCEPT,
   PARTNER_DOCUMENT_MAX_BYTES,
   PARTNER_DOCUMENT_MAX_COUNT,
-  submitPartnerApplicationMock,
   toggleBusinessCategory,
   validatePartnerApplication,
   type PartnerBusinessCategoryOption,
 } from "@/lib/data/partner-application";
+import { AuthApiError, submitPartnerApplication } from "@/lib/partners/api";
 import type {
   PartnerApplicationDocument,
   PartnerApplicationFieldErrors,
@@ -222,7 +222,7 @@ export function PartnerApplicationForm() {
 
     setSubmitting(true);
     try {
-      const { referenceId } = await submitPartnerApplicationMock({
+      const { referenceId } = await submitPartnerApplication({
         ...draft,
         capability,
       });
@@ -230,9 +230,11 @@ export function PartnerApplicationForm() {
         referenceId,
         businessName: form.businessName.trim(),
       });
-    } catch {
+    } catch (error) {
       setSubmitError(
-        "We couldn't submit your application right now. Please try again.",
+        error instanceof AuthApiError
+          ? error.message
+          : "We couldn't submit your application right now. Please try again.",
       );
     } finally {
       setSubmitting(false);

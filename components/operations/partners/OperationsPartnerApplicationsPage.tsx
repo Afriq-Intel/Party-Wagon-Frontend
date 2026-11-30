@@ -32,6 +32,7 @@ import type { PartnerCapability } from "@/types/partner-application";
 import type { OperationsPartnerApplicationStatus } from "@/types/operations-partners";
 import { PartnerApplicationStatusBadge } from "./PartnerApplicationStatusBadge";
 
+
 const cardClass =
   "rounded-2xl border border-black/5 bg-white shadow-[0_10px_28px_rgba(51,16,56,0.05)]";
 
@@ -40,7 +41,14 @@ export function OperationsPartnerApplicationsPage() {
   const searchId = useId();
   const statusId = useId();
   const capabilityId = useId();
-  const { applications, totalCount, pendingCount } = usePartnerApplications();
+  const {
+    applications,
+    totalCount,
+    pendingCount,
+    loadStatus,
+    loadError,
+    refreshApplications,
+  } = usePartnerApplications();
 
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<
@@ -50,12 +58,8 @@ export function OperationsPartnerApplicationsPage() {
     "all",
   );
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setLoading(false), 450);
-    return () => window.clearTimeout(timer);
-  }, []);
+  const loading = loadStatus === "loading";
+  const hasError = loadStatus === "error";
 
   const filtered = filterPartnerApplications(applications, {
     search,
@@ -137,7 +141,7 @@ export function OperationsPartnerApplicationsPage() {
       </div>
 
       <section className={`${cardClass} p-4 sm:p-5`}>
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+        <div className="flex flex-col gap-3 md:flex-row md:items-end">
           <div className="min-w-0 flex-1">
             <label
               htmlFor={searchId}
@@ -233,6 +237,30 @@ export function OperationsPartnerApplicationsPage() {
               Loading applications…
             </p>
           </div>
+        ) : hasError ? (
+          <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 px-4 py-16 text-center">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-radiant-rose/10 text-radiant-rose">
+              <ClipboardList size={22} aria-hidden="true" />
+            </span>
+            <div>
+              <p className="font-oswald text-lg font-semibold uppercase tracking-wide text-midnight-party">
+                Couldn’t load applications
+              </p>
+              <p className="mt-1 max-w-md font-outfit text-[13px] text-midnight-party/55">
+                {loadError ??
+                  "The partner requests API did not return data. Mock rows are not shown when the live request fails."}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                void refreshApplications();
+              }}
+              className="mt-1 rounded-full border border-midnight-party/15 px-4 py-2 font-outfit text-[12.5px] font-semibold text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster"
+            >
+              Try again
+            </button>
+          </div>
         ) : paged.totalItems === 0 ? (
           <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 px-4 py-16 text-center">
             <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-offwhite text-midnight-party">
@@ -243,17 +271,20 @@ export function OperationsPartnerApplicationsPage() {
                 No applications found
               </p>
               <p className="mt-1 max-w-sm font-outfit text-[13px] text-midnight-party/55">
-                Try a different search term or clear the status and capability
-                filters.
+                {applications.length === 0
+                  ? "There are no partner requests to review yet."
+                  : "Try a different search term or clear the status and capability filters."}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="mt-1 rounded-full border border-midnight-party/15 px-4 py-2 font-outfit text-[12.5px] font-semibold text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster"
-            >
-              Clear filters
-            </button>
+            {applications.length > 0 ? (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="mt-1 rounded-full border border-midnight-party/15 px-4 py-2 font-outfit text-[12.5px] font-semibold text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster"
+              >
+                Clear filters
+              </button>
+            ) : null}
           </div>
         ) : (
           <>
@@ -325,7 +356,7 @@ export function OperationsPartnerApplicationsPage() {
                       <td className="px-4 py-3 sm:px-5">
                         <Link
                           href={`/operations/partners/applications/${application.id}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster"
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster lg:h-8 lg:w-8"
                           title="Review application"
                         >
                           <Eye size={15} aria-hidden="true" />

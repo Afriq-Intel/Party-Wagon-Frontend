@@ -69,9 +69,10 @@ export const DASHBOARD_SUMMARY_CARDS: DashboardSummaryCard[] = [
   {
     id: "inventory-alerts",
     label: "Inventory Alerts",
-    value: "09",
+    // Placeholder — OperationsDashboard replaces with live attentionRequired.
+    value: "00",
     actionLabel: "Check inventory",
-    href: "/operations/inventory",
+    href: "/operations/inventory?status=attention",
   },
   {
     id: "new-exceptions",
@@ -138,10 +139,11 @@ export const NEEDS_ATTENTION: AttentionItem[] = [
   },
   {
     id: "att-inventory",
-    count: "09",
+    // Placeholder — OperationsDashboard replaces with live attentionRequired.
+    count: "00",
     title: "Inventory alerts",
-    description: "Review stock availability",
-    href: "/operations/inventory",
+    description: "Low, critical, and out-of-stock SKUs",
+    href: "/operations/inventory?status=attention",
   },
   {
     id: "att-exceptions",

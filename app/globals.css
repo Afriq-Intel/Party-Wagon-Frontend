@@ -351,13 +351,16 @@
   left: 50%;
   z-index: 1;
   display: flex;
-  width: min(68vw, 18.5rem);
-  max-height: min(52dvh, 20rem);
+  width: min(78vw, 18.5rem);
+  max-height: min(78dvh, 24rem);
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   text-align: center;
   transform: translate(-50%, -50%);
+  -webkit-overflow-scrolling: touch;
 }
 
 .age-gate--entered .age-gate__inner {

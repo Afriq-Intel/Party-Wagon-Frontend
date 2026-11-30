@@ -49,7 +49,7 @@ export function ProductCard({ product }: ProductCardProps) {
   }
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 bg-white transition duration-300 hover:-translate-y-1.5 hover:border-lilac-luster/35 hover:shadow-[8px_8px_0_0_rgba(109,0,255,0.16)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-black/10 bg-white transition duration-300 hover:-translate-y-1.5 hover:border-lilac-luster/35 hover:shadow-[8px_8px_0_0_rgba(109,0,255,0.16)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       <Link
         href={`/catalogue/${product.slug}`}
         className="relative flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster"

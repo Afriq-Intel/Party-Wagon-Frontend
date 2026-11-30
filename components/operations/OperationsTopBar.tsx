@@ -108,7 +108,7 @@ export function OperationsTopBar({ onMenuClick }: OperationsTopBarProps) {
         <button
           type="button"
           onClick={onMenuClick}
-          className="rounded-lg border border-midnight-party/10 bg-white p-2 text-midnight-party transition hover:border-radiant-rose/40 hover:text-radiant-rose focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster lg:hidden"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-midnight-party/10 bg-white text-midnight-party transition hover:border-radiant-rose/40 hover:text-radiant-rose focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster lg:hidden"
           aria-label="Open navigation"
         >
           <Menu size={18} />
@@ -136,7 +136,7 @@ export function OperationsTopBar({ onMenuClick }: OperationsTopBarProps) {
               setNotificationsOpen((prev) => !prev);
               setProfileOpen(false);
             }}
-            className="relative rounded-full border border-midnight-party/10 bg-white p-2 text-midnight-party transition hover:border-radiant-rose/40 hover:text-radiant-rose focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster"
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-midnight-party/10 bg-white text-midnight-party transition hover:border-radiant-rose/40 hover:text-radiant-rose focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster"
             aria-label="Notifications"
           >
             <Bell size={17} />
@@ -147,7 +147,7 @@ export function OperationsTopBar({ onMenuClick }: OperationsTopBarProps) {
             <div
               id={notificationsId}
               role="menu"
-              className="absolute right-0 mt-2 w-[280px] overflow-hidden rounded-xl border border-black/8 bg-white shadow-[0_16px_40px_rgba(51,16,56,0.12)] sm:w-[320px]"
+              className="absolute right-0 z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-black/8 bg-white shadow-[0_16px_40px_rgba(51,16,56,0.12)]"
             >
               <div className="border-b border-black/5 px-4 py-3">
                 <p className="font-outfit text-sm font-semibold text-midnight-party">
@@ -187,7 +187,7 @@ export function OperationsTopBar({ onMenuClick }: OperationsTopBarProps) {
               setProfileOpen((prev) => !prev);
               setNotificationsOpen(false);
             }}
-            className="flex items-center gap-2 rounded-full border border-midnight-party/10 bg-white py-1 pl-1 pr-2.5 transition hover:border-radiant-rose/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster sm:pr-3"
+            className="flex min-h-10 items-center gap-2 rounded-full border border-midnight-party/10 bg-white py-1 pl-1 pr-2.5 transition hover:border-radiant-rose/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster sm:pr-3"
           >
             <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-midnight-party">
               <Image
@@ -213,7 +213,7 @@ export function OperationsTopBar({ onMenuClick }: OperationsTopBarProps) {
             <div
               id={profileId}
               role="menu"
-              className="absolute right-0 mt-2 w-56 overflow-hidden rounded-xl border border-black/8 bg-white shadow-[0_16px_40px_rgba(51,16,56,0.12)]"
+              className="absolute right-0 z-40 mt-2 w-[min(14rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-black/8 bg-white shadow-[0_16px_40px_rgba(51,16,56,0.12)]"
             >
               <div className="flex items-center gap-3 border-b border-black/5 px-4 py-3">
                 <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-midnight-party">

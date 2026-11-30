@@ -40,13 +40,30 @@ export function getPaystackPaymentClient(): PaystackPaymentClient {
 }
 
 /**
- * Redirect helper for a live authorization URL.
+ * True when the backend returned a usable hosted-checkout URL.
+ * Never invents or hardcodes Paystack hosts — only validates the returned value.
+ */
+export function isValidPaystackAuthorizationUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed.startsWith("https://")) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Redirect helper for a live authorization URL from the backend.
  * Kept separate so the mock path never invents a success redirect.
+ * Payment completes on Paystack's hosted page, not inside Party Wagon.
  */
 export function redirectToPaystackCheckout(authorizationUrl: string): void {
   if (typeof window === "undefined") return;
-  if (!authorizationUrl.startsWith("https://")) {
-    throw new Error("Invalid Paystack authorization URL.");
+  const trimmed = authorizationUrl.trim();
+  if (!isValidPaystackAuthorizationUrl(trimmed)) {
+    throw new Error("Missing or invalid payment authorization URL.");
   }
-  window.location.assign(authorizationUrl);
+  window.location.assign(trimmed);
 }

@@ -107,18 +107,18 @@ export function PartnerAvailabilityPage() {
               <button
                 type="button"
                 onClick={goPrevMonth}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster sm:h-9 sm:w-9"
               >
                 <ChevronLeft size={18} aria-hidden="true" />
                 <span className="sr-only">Previous month</span>
               </button>
-              <h2 className="min-w-[10rem] text-center font-oswald text-lg font-semibold uppercase tracking-wide text-midnight-party sm:min-w-[12rem] sm:text-xl">
+              <h2 className="min-w-0 flex-1 text-center font-oswald text-base font-semibold uppercase tracking-wide text-midnight-party sm:min-w-[12rem] sm:flex-none sm:text-xl">
                 {today ? formatMonthLabel(year, monthIndex) : "…"}
               </h2>
               <button
                 type="button"
                 onClick={goNextMonth}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster sm:h-9 sm:w-9"
               >
                 <ChevronRight size={18} aria-hidden="true" />
                 <span className="sr-only">Next month</span>
@@ -155,11 +155,11 @@ export function PartnerAvailabilityPage() {
             </div>
           ) : (
             <>
-              <div className="mt-4 grid grid-cols-7 gap-0.5 sm:gap-1.5">
+              <div className="mt-4 grid grid-cols-7 gap-1 sm:gap-1.5">
                 {WEEKDAYS.map((day) => (
                   <div
                     key={day}
-                    className="px-0.5 py-1.5 text-center font-outfit text-[9px] font-semibold uppercase tracking-wide text-midnight-party/45 sm:px-1 sm:py-2 sm:text-[11px]"
+                    className="px-0.5 py-1.5 text-center font-outfit text-[10px] font-semibold uppercase tracking-wide text-midnight-party/45 sm:px-1 sm:py-2 sm:text-[11px]"
                   >
                     <span className="sm:hidden">{day.slice(0, 1)}</span>
                     <span className="hidden sm:inline">{day}</span>
@@ -167,13 +167,13 @@ export function PartnerAvailabilityPage() {
                 ))}
               </div>
 
-              <div className="grid grid-cols-7 gap-0.5 sm:gap-1.5">
+              <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
                 {cells.map((cell, index) => {
                   if (!cell) {
                     return (
                       <div
                         key={`pad-${index}`}
-                        className="min-h-[2.75rem] rounded-lg bg-transparent sm:min-h-[5rem] sm:rounded-xl"
+                        className="min-h-11 rounded-lg bg-transparent sm:min-h-[5rem] sm:rounded-xl"
                         aria-hidden="true"
                       />
                     );
@@ -191,15 +191,30 @@ export function PartnerAvailabilityPage() {
                     <button
                       key={dateKey}
                       type="button"
-                      onClick={() => setSelectedDate(dateKey)}
-                      className={`flex min-h-[2.75rem] flex-col rounded-lg border px-0.5 py-1 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster sm:min-h-[5rem] sm:rounded-xl sm:px-2 sm:py-2 ${
+                      onClick={() => {
+                        setSelectedDate(dateKey);
+                        if (
+                          typeof window !== "undefined" &&
+                          window.matchMedia("(max-width: 1023px)").matches
+                        ) {
+                          window.setTimeout(() => {
+                            document
+                              .getElementById("availability-day-panel")
+                              ?.scrollIntoView({
+                                behavior: "smooth",
+                                block: "start",
+                              });
+                          }, 50);
+                        }
+                      }}
+                      className={`flex min-h-11 flex-col rounded-lg border px-0.5 py-1.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster sm:min-h-[5rem] sm:rounded-xl sm:px-2 sm:py-2 ${
                         isSelected
                           ? "border-lilac-luster/50 bg-lilac-luster/8 shadow-[0_0_0_1px_rgba(109,0,255,0.12)]"
                           : "border-midnight-party/8 bg-[#fbf8fa] hover:border-lilac-luster/30 hover:bg-white"
                       } ${inMonth ? "" : "opacity-40"}`}
                     >
                       <span
-                        className={`inline-flex h-5 w-5 items-center justify-center rounded-full font-outfit text-[11px] font-semibold sm:h-7 sm:w-7 sm:text-[13px] ${
+                        className={`inline-flex h-6 w-6 items-center justify-center rounded-full font-outfit text-[12px] font-semibold sm:h-7 sm:w-7 sm:text-[13px] ${
                           isToday
                             ? "bg-midnight-party text-white"
                             : "text-midnight-party"
@@ -213,7 +228,7 @@ export function PartnerAvailabilityPage() {
                             <span
                               key={marker}
                               title={markerLabel(marker)}
-                              className={`h-1 w-1 rounded-full sm:h-2 sm:w-2 ${markerDotClass(marker)}`}
+                              className={`h-1.5 w-1.5 rounded-full sm:h-2 sm:w-2 ${markerDotClass(marker)}`}
                             />
                           ))}
                         </span>

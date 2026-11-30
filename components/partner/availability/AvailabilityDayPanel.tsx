@@ -175,7 +175,10 @@ export function AvailabilityDayPanel({
   }
 
   return (
-    <aside className="flex min-h-0 flex-col rounded-2xl border border-black/5 bg-white shadow-[0_10px_28px_rgba(51,16,56,0.05)]">
+    <aside
+      id="availability-day-panel"
+      className="flex max-h-[min(70vh,40rem)] min-h-0 scroll-mt-24 flex-col rounded-2xl border border-black/5 bg-white shadow-[0_10px_28px_rgba(51,16,56,0.05)] lg:max-h-none lg:scroll-mt-0"
+    >
       <div className="flex items-start justify-between gap-3 border-b border-black/5 px-4 py-4 sm:px-5">
         <div className="min-w-0">
           <p className="font-outfit text-[11px] font-semibold uppercase tracking-[0.16em] text-midnight-party/45">
@@ -188,7 +191,7 @@ export function AvailabilityDayPanel({
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster"
         >
           <X size={16} aria-hidden="true" />
           <span className="sr-only">Close day panel</span>
@@ -313,7 +316,7 @@ export function AvailabilityDayPanel({
                           <button
                             type="button"
                             onClick={() => startEdit(slot)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster"
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster"
                           >
                             <Pencil size={14} aria-hidden="true" />
                             <span className="sr-only">Edit slot</span>
@@ -330,7 +333,7 @@ export function AvailabilityDayPanel({
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(slot.id)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-radiant-rose/20 text-radiant-rose transition hover:bg-radiant-rose/8"
+                              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-radiant-rose/20 text-radiant-rose transition hover:bg-radiant-rose/8"
                             >
                               <Trash2 size={14} aria-hidden="true" />
                               <span className="sr-only">Delete slot</span>

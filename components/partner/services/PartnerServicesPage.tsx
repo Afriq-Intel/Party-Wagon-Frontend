@@ -82,7 +82,7 @@ function ServiceActionsMenu({
       <Link
         href={`/partner/services/${service.id}`}
         title="View service"
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster lg:h-8 lg:w-8"
       >
         <Eye size={15} aria-hidden="true" />
         <span className="sr-only">View {service.name}</span>
@@ -93,7 +93,7 @@ function ServiceActionsMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-midnight-party/10 text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster lg:h-8 lg:w-8"
         onClick={() => setOpen((prev) => !prev)}
       >
         <MoreHorizontal size={15} aria-hidden="true" />
@@ -104,7 +104,7 @@ function ServiceActionsMenu({
         <div
           id={menuId}
           role="menu"
-          className="absolute right-0 top-full z-20 mt-1 w-48 overflow-hidden rounded-xl border border-black/8 bg-white py-1 shadow-[0_12px_28px_rgba(51,16,56,0.12)]"
+          className="absolute right-0 bottom-full z-30 mb-1 w-48 overflow-hidden rounded-xl border border-black/8 bg-white py-1 shadow-[0_12px_28px_rgba(51,16,56,0.12)]"
         >
           <Link
             href={`/partner/services/${service.id}`}
@@ -315,7 +315,7 @@ export function PartnerServicesPage() {
         </div>
       </section>
 
-      <section className={`${cardClass} overflow-hidden`}>
+      <section className={`${cardClass} overflow-visible`}>
         {loading ? (
           <div className="flex min-h-[220px] items-center justify-center">
             <div className="h-8 w-8 animate-spin rounded-full border-2 border-midnight-party/15 border-t-midnight-party" />

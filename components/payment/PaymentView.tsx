@@ -1,25 +1,50 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, CircleAlert, ShoppingBag, XCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  CircleAlert,
+  ShoppingBag,
+  XCircle,
+} from "lucide-react";
+import { useAuth } from "@/lib/auth/auth-context";
 import { useCart } from "@/lib/cart/cart-context";
 import { useCheckoutSession } from "@/lib/checkout/checkout-session-context";
+import { buildCreateOrderInputFromCheckout } from "@/lib/data/operations-orders";
+import {
+  createOrderFromCheckout,
+  getOrderFromStore,
+} from "@/lib/orders/order-mock-store";
+import {
+  clearPaymentConfirmation,
+  readPaymentConfirmation,
+  writePaymentConfirmation,
+} from "@/lib/payments/payment-confirmation";
 import {
   getPaystackPaymentClient,
+  isValidPaystackAuthorizationUrl,
   redirectToPaystackCheckout,
 } from "@/lib/payments/paystack-client";
 import type { PaystackUiStatus } from "@/types/checkout";
 import { BrandCtaLink } from "@/components/ui/BrandCtaLink";
 import { PaymentAddressCard } from "@/components/payment/PaymentAddressCard";
 import { PaymentOrderSummary } from "@/components/payment/PaymentOrderSummary";
-import { PaystackProviderCard } from "@/components/payment/PaystackProviderCard";
+
+const DEFAULT_SUCCESS_MESSAGE =
+  "Your mock order is in the Operations review queue. No real Paystack charge was made.";
 
 export function PaymentView() {
   const searchParams = useSearchParams();
-  const { items, itemCount, hydrated: cartHydrated } = useCart();
-  const { session, hydrated: sessionHydrated } = useCheckoutSession();
+  const { user } = useAuth();
+  const { items, itemCount, hydrated: cartHydrated, clearCart } = useCart();
+  const {
+    session,
+    hydrated: sessionHydrated,
+    clearSession,
+  } = useCheckoutSession();
 
   const cancelledFromQuery = searchParams.get("payment") === "cancelled";
   const [status, setStatus] = useState<PaystackUiStatus>(
@@ -27,16 +52,55 @@ export function PaymentView() {
   );
   const [statusMessage, setStatusMessage] = useState<string | null>(
     cancelledFromQuery
-      ? "Payment was cancelled before completion. You can try Paystack again or edit your delivery address."
+      ? "Payment was cancelled before completion. You can try again or edit your delivery address."
       : null,
   );
+  const [createdOrderReference, setCreatedOrderReference] = useState<
+    string | null
+  >(null);
+  const [confirmationHydrated, setConfirmationHydrated] = useState(false);
+  const [confirmationMissing, setConfirmationMissing] = useState(false);
+
+  useEffect(() => {
+    if (!cartHydrated) return;
+
+    // A non-empty cart means a new checkout is in progress — clear any prior
+    // confirmation so we do not block payment or recreate an order.
+    if (items.length > 0) {
+      clearPaymentConfirmation();
+      setConfirmationMissing(false);
+      setConfirmationHydrated(true);
+      return;
+    }
+
+    const stored = readPaymentConfirmation();
+    if (!stored) {
+      setConfirmationHydrated(true);
+      return;
+    }
+
+    const order = getOrderFromStore(stored.orderReference);
+    if (!order) {
+      clearPaymentConfirmation();
+      setCreatedOrderReference(null);
+      setConfirmationMissing(true);
+      setConfirmationHydrated(true);
+      return;
+    }
+
+    setCreatedOrderReference(order.reference);
+    setStatus("mock_success");
+    setStatusMessage(stored.message || DEFAULT_SUCCESS_MESSAGE);
+    setConfirmationMissing(false);
+    setConfirmationHydrated(true);
+  }, [cartHydrated, items.length]);
 
   const subtotalGhs = useMemo(
     () => items.reduce((sum, line) => sum + line.priceGhs * line.quantity, 0),
     [items],
   );
 
-  const ready = cartHydrated && sessionHydrated;
+  const ready = cartHydrated && sessionHydrated && confirmationHydrated;
   const totalGhs = session ? subtotalGhs + session.quote.feeGhs : subtotalGhs;
 
   if (!ready) {
@@ -51,9 +115,87 @@ export function PaymentView() {
         <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="space-y-6">
             <div className="h-56 animate-pulse rounded-[1.75rem] bg-midnight-party/5" />
-            <div className="h-64 animate-pulse rounded-[1.75rem] bg-midnight-party/5" />
           </div>
           <div className="h-96 animate-pulse rounded-[1.75rem] bg-midnight-party/5" />
+        </div>
+      </div>
+    );
+  }
+
+  if (status === "mock_success" && createdOrderReference) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <header>
+          <p className="font-outfit text-xs font-semibold uppercase tracking-[0.16em] text-blue-lagoon">
+            Payment
+          </p>
+          <h1 className="mt-2 font-oswald text-[clamp(2rem,8vw,3rem)] font-bold uppercase leading-tight tracking-wide text-midnight-party">
+            Order placed
+          </h1>
+        </header>
+
+        <div className="mt-10 flex flex-col items-center justify-center rounded-[1.75rem] border border-blue-lagoon/25 bg-blue-lagoon/8 px-6 py-14 text-center">
+          <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-blue-lagoon/15 text-blue-lagoon">
+            <CheckCircle2 size={28} aria-hidden="true" />
+          </span>
+          <h2 className="mt-6 font-oswald text-3xl font-bold uppercase tracking-wide text-midnight-party">
+            Payment successful
+          </h2>
+          <p className="mt-3 max-w-md font-outfit text-base text-midnight-party/70">
+            {statusMessage ?? DEFAULT_SUCCESS_MESSAGE}
+          </p>
+          <p className="mt-5 font-outfit text-sm font-semibold text-midnight-party">
+            Order reference{" "}
+            <span className="text-lilac-luster">{createdOrderReference}</span>
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <BrandCtaLink href="/catalogue">Keep shopping</BrandCtaLink>
+            <BrandCtaLink
+              href="/cart"
+              variant="outline"
+              className="text-midnight-party"
+            >
+              View cart
+            </BrandCtaLink>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (confirmationMissing) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <header>
+          <p className="font-outfit text-xs font-semibold uppercase tracking-[0.16em] text-blue-lagoon">
+            Payment
+          </p>
+          <h1 className="mt-2 font-oswald text-[clamp(2rem,8vw,3rem)] font-bold uppercase leading-tight tracking-wide text-midnight-party">
+            Confirmation unavailable
+          </h1>
+        </header>
+        <div className="mt-10 flex flex-col items-center justify-center rounded-[1.75rem] border border-dashed border-midnight-party/20 bg-offwhite/50 px-6 py-14 text-center">
+          <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-lemon-twist/20 text-midnight-party">
+            <CircleAlert size={28} aria-hidden="true" />
+          </span>
+          <h2 className="mt-6 font-oswald text-3xl font-bold uppercase tracking-wide text-midnight-party">
+            Order confirmation not found
+          </h2>
+          <p className="mt-3 max-w-md font-outfit text-base text-midnight-party/70">
+            We couldn&apos;t restore that payment confirmation. The order may
+            have been cleared from mock storage, or the reference is no longer
+            valid.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <BrandCtaLink href="/catalogue">Browse catalogue</BrandCtaLink>
+            <BrandCtaLink
+              href="/cart"
+              variant="outline"
+              className="text-midnight-party"
+            >
+              View cart
+            </BrandCtaLink>
+          </div>
         </div>
       </div>
     );
@@ -78,7 +220,7 @@ export function PaymentView() {
             Cart dey empty
           </h2>
           <p className="mt-3 max-w-md font-outfit text-base text-midnight-party/70">
-            Add items before you can pay with Paystack.
+            Add items before you can proceed to payment.
           </p>
           <div className="mt-8">
             <BrandCtaLink href="/catalogue">Browse catalogue</BrandCtaLink>
@@ -105,7 +247,7 @@ export function PaymentView() {
           </h2>
           <p className="mx-auto mt-3 max-w-md font-outfit text-base text-midnight-party/70">
             Confirm your delivery address and quote on checkout, then proceed to
-            Paystack.
+            payment.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <BrandCtaLink href="/checkout">Go to checkout</BrandCtaLink>
@@ -127,11 +269,13 @@ export function PaymentView() {
 
     setStatus("loading");
     setStatusMessage(null);
+    setConfirmationMissing(false);
 
     const client = getPaystackPaymentClient();
     const request = {
       amountGhs: totalGhs,
       currency: "GHS" as const,
+      customerEmail: user?.email || undefined,
       customerPhone: session.address.phone || undefined,
       metadata: {
         subtotalGhs,
@@ -145,8 +289,50 @@ export function PaymentView() {
       const result = await client.initialize(request);
 
       if (result.status === "ready") {
-        // Live path only — mock client never returns this.
-        redirectToPaystackCheckout(result.authorizationUrl);
+        // Live path — backend returned a hosted checkout URL. Mock never returns this.
+        const authorizationUrl = result.authorizationUrl?.trim() ?? "";
+        if (!isValidPaystackAuthorizationUrl(authorizationUrl)) {
+          setStatus("error");
+          setStatusMessage(
+            "Payment could not be started because no valid payment page URL was returned. Please try again shortly.",
+          );
+          return;
+        }
+        try {
+          redirectToPaystackCheckout(authorizationUrl);
+        } catch {
+          setStatus("error");
+          setStatusMessage(
+            "Payment could not be started because the payment page URL was invalid. Please try again shortly.",
+          );
+        }
+        return;
+      }
+
+      if (result.status === "mock_success") {
+        const order = createOrderFromCheckout(
+          buildCreateOrderInputFromCheckout({
+            lines: items,
+            address: session.address,
+            addressPayload: session.addressPayload,
+            location: session.location,
+            deliveryQuote: session.quote,
+            customerEmail: user?.email ?? null,
+            paymentReference: result.paymentReference,
+            paymentChannel: result.channel,
+            paymentAmountGhs: totalGhs,
+          }),
+        );
+        writePaymentConfirmation({
+          orderReference: order.reference,
+          message: result.message || DEFAULT_SUCCESS_MESSAGE,
+          confirmedAt: new Date().toISOString(),
+        });
+        clearCart();
+        clearSession();
+        setCreatedOrderReference(order.reference);
+        setStatus("mock_success");
+        setStatusMessage(result.message);
         return;
       }
 
@@ -158,7 +344,10 @@ export function PaymentView() {
 
       if (result.status === "error") {
         setStatus("error");
-        setStatusMessage(result.message);
+        setStatusMessage(
+          result.message ||
+            "We couldn't start payment. Please try again shortly.",
+        );
         return;
       }
 
@@ -167,7 +356,7 @@ export function PaymentView() {
     } catch {
       setStatus("error");
       setStatusMessage(
-        "We couldn't start Paystack Checkout. Please try again shortly.",
+        "We couldn't start payment. Please try again shortly.",
       );
     }
   }
@@ -190,8 +379,9 @@ export function PaymentView() {
           Payment
         </h1>
         <p className="mt-2 max-w-2xl font-outfit text-base text-midnight-party/65">
-          Review your order, then continue with Paystack. You can edit the
-          delivery address anytime before paying.
+          Review your order, then proceed to payment. You&apos;ll finish on our
+          payment partner&apos;s secure site. You can edit the delivery address
+          anytime before paying.
         </p>
       </header>
 
@@ -201,7 +391,7 @@ export function PaymentView() {
           aria-live="polite"
           className="mt-6 rounded-xl border border-midnight-party/10 bg-[#fbf8fa] px-4 py-3.5 font-outfit text-sm text-midnight-party/70"
         >
-          Preparing Paystack Checkout…
+          Starting payment…
         </div>
       ) : null}
 
@@ -271,7 +461,6 @@ export function PaymentView() {
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-6">
           <PaymentAddressCard session={session} />
-          <PaystackProviderCard />
         </div>
 
         <PaymentOrderSummary
