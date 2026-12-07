@@ -4,16 +4,26 @@ import type { CatalogueProduct } from "@/types/catalogue";
 import { CatalogueProductCard } from "@/components/catalogue/CatalogueProductCard";
 import { Reveal } from "@/components/ui/Reveal";
 
+type CatalogueEmptyState = {
+  title: string;
+  message: string;
+  actionLabel: string;
+  onAction: () => void;
+};
+
 type CatalogueProductGridProps = {
   products: CatalogueProduct[];
   loading?: boolean;
   error?: string | null;
+  /** Overrides the generic "no results" copy, e.g. for an unstocked category. */
+  empty?: CatalogueEmptyState;
 };
 
 export function CatalogueProductGrid({
   products,
   loading = false,
   error = null,
+  empty,
 }: CatalogueProductGridProps) {
   if (loading) {
     return (
@@ -47,6 +57,26 @@ export function CatalogueProductGrid({
           Something went wrong
         </p>
         <p className="mt-2 font-outfit text-sm text-midnight-party/75">{error}</p>
+      </div>
+    );
+  }
+
+  if (products.length === 0 && empty) {
+    return (
+      <div className="rounded-2xl border border-dashed border-midnight-party/25 bg-white px-5 py-14 text-center">
+        <p className="font-oswald text-2xl font-semibold uppercase text-midnight-party">
+          {empty.title}
+        </p>
+        <p className="mx-auto mt-2 max-w-md font-outfit text-sm text-midnight-party/70">
+          {empty.message}
+        </p>
+        <button
+          type="button"
+          onClick={empty.onAction}
+          className="mt-5 rounded-full border border-midnight-party/20 bg-white px-4 py-2 font-outfit text-sm font-semibold text-midnight-party transition hover:bg-lemon-twist focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster"
+        >
+          {empty.actionLabel}
+        </button>
       </div>
     );
   }

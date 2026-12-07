@@ -21,6 +21,7 @@ import {
   useState,
   type ChangeEvent,
 } from "react";
+import { productCategoryLabel } from "@/lib/categories/product-categories";
 import {
   formatOperationsPrice,
   formatProductUpdatedAt,
@@ -191,9 +192,14 @@ export function OperationsProductsPage() {
   const categoryOptions = categories
     .map((entry) => entry.name)
     .sort((a, b) => a.localeCompare(b));
+  const hasUnassigned = products.some((product) => !product.category);
 
   useEffect(() => {
-    if (category !== "all" && !categoryOptions.includes(category)) {
+    if (
+      category !== "all" &&
+      category !== "" &&
+      !categoryOptions.includes(category)
+    ) {
       setCategory("all");
       setPage(1);
     }
@@ -380,7 +386,7 @@ export function OperationsProductsPage() {
         className="flex flex-col gap-4"
       >
       <section className={`${cardClass} p-4 sm:p-5`}>
-        <div className="flex flex-col gap-3 md:flex-row md:items-end">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
           <div className="min-w-0 flex-1">
             <label
               htmlFor={searchId}
@@ -427,6 +433,9 @@ export function OperationsProductsPage() {
                     {entry}
                   </option>
                 ))}
+                {hasUnassigned || category === "" ? (
+                  <option value="">{productCategoryLabel("")}</option>
+                ) : null}
               </select>
             </div>
 
@@ -545,7 +554,7 @@ export function OperationsProductsPage() {
                         </button>
                       </td>
                       <td className="px-4 py-3 font-outfit text-[13px] text-midnight-party/70 sm:px-5">
-                        {product.category}
+                        {productCategoryLabel(product.category)}
                       </td>
                       <td className="px-4 py-3 font-outfit text-[12.5px] text-midnight-party/60 sm:px-5">
                         {product.sku}
@@ -604,7 +613,8 @@ export function OperationsProductsPage() {
                           {product.name}
                         </span>
                         <span className="mt-0.5 block font-outfit text-[12px] text-midnight-party/50">
-                          {product.category} · {product.sku}
+                          {productCategoryLabel(product.category)} ·{" "}
+                          {product.sku}
                         </span>
                         <span className="mt-2 block font-outfit text-[13px] font-semibold text-midnight-party">
                           {formatOperationsPrice(product.priceGhs)}

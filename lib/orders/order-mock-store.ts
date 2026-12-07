@@ -11,6 +11,7 @@ import {
   OPERATIONS_ORDERS_STORAGE_KEY,
 } from "@/lib/data/operations-orders";
 import {
+  nextStatusForCustomerCancellation,
   nextStatusForReviewDecision,
 } from "@/lib/orders/order-transitions";
 import type {
@@ -145,6 +146,21 @@ function buildCreatedActivity(
       detail: null,
     },
   ];
+}
+
+function activityForCustomerCancellation(
+  reason: string,
+  at: string,
+): OperationsOrderActivity {
+  const trimmed = reason.trim();
+  return {
+    id: `act-customer-cancelled-${at}`,
+    kind: "cancelled",
+    label: "Order cancelled by customer",
+    at,
+    actor: "customer",
+    detail: trimmed || null,
+  };
 }
 
 function activityForDecision(
@@ -315,6 +331,51 @@ export function applyOrderReviewDecision(
   } else if (decision.type === "return_to_queue") {
     updated.reviewNotes = decision.notes?.trim() || null;
   }
+
+  orders = orders.map((order, i) =>
+    i === index ? updated : cloneOperationsOrder(order),
+  );
+  writePersistedState();
+  notifySubscribers();
+
+  return { order: cloneOperationsOrder(updated), previousStatus };
+}
+
+/**
+ * Customer-initiated cancellation. Mirrors applyOrderReviewDecision's
+ * shape: returns the updated order + previous status on success, null if
+ * the order can't be cancelled from its current status or the lookup
+ * fails. A non-empty reason is required.
+ */
+export function cancelOrderFromCustomer(
+  orderIdOrReference: string,
+  reason: string,
+): OperationsOrderReviewDecisionResult | null {
+  ensureHydrated();
+
+  const trimmedReason = reason.trim();
+  if (!trimmedReason) return null;
+
+  const index = orders.findIndex(
+    (order) =>
+      order.id === orderIdOrReference ||
+      order.reference === orderIdOrReference,
+  );
+  if (index < 0) return null;
+
+  const current = orders[index];
+  const nextStatus = nextStatusForCustomerCancellation(current.status);
+  if (!nextStatus) return null;
+
+  const now = new Date().toISOString();
+  const previousStatus = current.status;
+  const updated = cloneOperationsOrder(current);
+  updated.status = nextStatus;
+  updated.updatedAt = now;
+  updated.activity = [
+    ...updated.activity,
+    activityForCustomerCancellation(trimmedReason, now),
+  ];
 
   orders = orders.map((order, i) =>
     i === index ? updated : cloneOperationsOrder(order),

@@ -1,20 +1,45 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Amphora,
   Beer,
   BottleWine,
+  Citrus,
   CupSoda,
-  Headphones,
+  Droplets,
+  Flame,
+  FlaskConical,
+  GlassWater,
+  Grape,
+  Hop,
+  IceCreamCone,
   Martini,
+  Sprout,
+  Wheat,
   Wine,
 } from "lucide-react";
+import type { ProductCategorySlug } from "@/lib/categories/product-categories";
+import type { ServiceCategorySlug } from "@/lib/categories/service-categories";
 
-const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  champagne: Wine,
+const CATEGORY_ICONS: Record<
+  ProductCategorySlug | ServiceCategorySlug,
+  LucideIcon
+> = {
+  "beers-cidars": Beer,
   "soft-drinks": CupSoda,
-  cocktails: Martini,
-  beer: Beer,
-  vodka: BottleWine,
-  dj: Headphones,
+  malts: Wheat,
+  water: Droplets,
+  juices: Citrus,
+  sodas: GlassWater,
+  "ice-creams": IceCreamCone,
+  whisky: Amphora,
+  "wine-sparkling-wine": Wine,
+  "vodka-gin": BottleWine,
+  "cognac-brandy-rum": Grape,
+  "bitters-liquers": FlaskConical,
+  tequila: Sprout,
+  bubra: Hop,
+  "cocktail-bar": Martini,
+  khebabs: Flame,
 };
 
 type CategoryIconProps = {
@@ -24,7 +49,8 @@ type CategoryIconProps = {
 
 /** Cohesive Lucide set for shop categories — Lilac Luster, bolder stroke. */
 export function CategoryIcon({ slug, className = "" }: CategoryIconProps) {
-  const Icon = CATEGORY_ICONS[slug] ?? Wine;
+  const Icon =
+    CATEGORY_ICONS[slug as ProductCategorySlug | ServiceCategorySlug] ?? Wine;
 
   return (
     <Icon

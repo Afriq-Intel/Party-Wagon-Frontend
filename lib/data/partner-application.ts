@@ -2,8 +2,8 @@
  * MOCK DATA / helpers — public partner application only.
  * No backend integration. Submission does not create accounts or credentials.
  */
-import { OPERATIONS_PRODUCT_CATEGORIES } from "@/lib/data/operations-products";
-import { PARTNER_SERVICE_CATEGORIES } from "@/types/partner-services";
+import { PRODUCT_CATEGORY_NAMES } from "@/lib/categories/product-categories";
+import { SERVICE_CATEGORY_NAMES } from "@/lib/categories/service-categories";
 import type {
   PartnerApplicationFieldErrors,
   PartnerApplicationPayload,
@@ -22,12 +22,12 @@ export const PARTNER_CAPABILITY_OPTIONS: {
   {
     value: "darkstore",
     label: "Darkstore",
-    hint: "Stock drinks, platters, and party essentials for Party Wagon fulfilment.",
+    hint: "Stock drinks, ice creams, and party essentials for Party Wagon fulfilment.",
   },
   {
     value: "service_provider",
     label: "Service Provider",
-    hint: "DJ, catering, mixtologist, mobile bar, and other party services.",
+    hint: "Bubra (draught beer), cocktail bar, and khebab services.",
   },
   {
     value: "both",
@@ -71,9 +71,9 @@ function categoryKey(
   return `${kind}:${name}`;
 }
 
-/** Product categories from existing Operations catalogue list — not duplicated. */
+/** Client-approved product categories. */
 export function getPartnerProductCategoryOptions(): PartnerBusinessCategoryOption[] {
-  return OPERATIONS_PRODUCT_CATEGORIES.map((name) => ({
+  return PRODUCT_CATEGORY_NAMES.map((name) => ({
     key: categoryKey("product", name),
     kind: "product" as const,
     name,
@@ -81,9 +81,9 @@ export function getPartnerProductCategoryOptions(): PartnerBusinessCategoryOptio
   }));
 }
 
-/** Service categories from existing partner services list — not duplicated. */
+/** Client-approved service categories. */
 export function getPartnerServiceCategoryOptions(): PartnerBusinessCategoryOption[] {
-  return PARTNER_SERVICE_CATEGORIES.map((name) => ({
+  return SERVICE_CATEGORY_NAMES.map((name) => ({
     key: categoryKey("service", name),
     kind: "service" as const,
     name,
@@ -140,6 +140,45 @@ export function toggleBusinessCategory(
     );
   }
   return [...selected, { kind: option.kind, name: option.name }];
+}
+
+const LEGACY_BUSINESS_CATEGORY_NAMES: Record<
+  PartnerBusinessCategoryKind,
+  Record<string, string>
+> = {
+  product: {
+    Beer: "Beers & Cidars",
+    Champagne: "Wine & Sparkling Wine",
+    Wine: "Wine & Sparkling Wine",
+    Vodka: "Vodka & Gin",
+  },
+  service: {
+    Mixologist: "Cocktail Bar",
+    "Mobile Bar": "Cocktail Bar",
+  },
+};
+
+/**
+ * Maps categories saved before the client-approved lists onto them, dropping
+ * any without an approved equivalent (e.g. Party Food, DJ, Catering).
+ */
+export function normaliseBusinessCategories(
+  selected: PartnerSelectedBusinessCategory[],
+): PartnerSelectedBusinessCategory[] {
+  const normalised: PartnerSelectedBusinessCategory[] = [];
+  for (const item of selected) {
+    const approved: readonly string[] =
+      item.kind === "product" ? PRODUCT_CATEGORY_NAMES : SERVICE_CATEGORY_NAMES;
+    const name = approved.includes(item.name)
+      ? item.name
+      : LEGACY_BUSINESS_CATEGORY_NAMES[item.kind][item.name];
+    if (!name) continue;
+    if (normalised.some((entry) => entry.kind === item.kind && entry.name === name)) {
+      continue;
+    }
+    normalised.push({ kind: item.kind, name });
+  }
+  return normalised;
 }
 
 export function formatBusinessCategoryLabel(

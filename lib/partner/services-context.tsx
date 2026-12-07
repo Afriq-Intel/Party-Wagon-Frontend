@@ -17,6 +17,7 @@ import {
 import {
   clonePartnerService,
   createMockPartnerServices,
+  normalisePartnerServiceCategory,
   PARTNER_SERVICES_STORAGE_KEY,
 } from "@/lib/data/partner-services";
 import type {
@@ -146,7 +147,12 @@ export function PartnerServicesProvider({ children }: { children: ReactNode }) {
     const persisted = readPersistedState();
     const stored = persisted?.byPartnerId[partnerId];
     if (stored && Array.isArray(stored) && stored.length > 0) {
-      setServices(stored.map(clonePartnerService));
+      setServices(
+        stored.map((service) => ({
+          ...clonePartnerService(service),
+          category: normalisePartnerServiceCategory(service.category),
+        })),
+      );
     } else {
       setServices(seedForPartner(partnerId));
     }

@@ -21,6 +21,7 @@ import {
   type ChangeEvent,
 } from "react";
 import { ProductImageThumb } from "@/components/operations/products/ProductImageThumb";
+import { serviceCategoryLabel } from "@/lib/categories/service-categories";
 import {
   formatPartnerServicePrice,
   formatPartnerServiceUpdatedAt,
@@ -400,7 +401,7 @@ export function PartnerServicesPage() {
                         </div>
                       </td>
                       <td className="px-4 py-3.5 font-outfit text-[13px] text-midnight-party">
-                        {service.category}
+                        {serviceCategoryLabel(service.category)}
                       </td>
                       <td className="px-4 py-3.5 font-outfit text-[13px] text-midnight-party">
                         {formatPartnerServicePrice(
@@ -457,7 +458,7 @@ export function PartnerServicesPage() {
                           {service.name}
                         </p>
                         <p className="mt-0.5 font-outfit text-[12px] text-midnight-party/50">
-                          {service.category}
+                          {serviceCategoryLabel(service.category)}
                         </p>
                         <p className="mt-1 line-clamp-2 font-outfit text-[12.5px] text-midnight-party/60">
                           {service.description}

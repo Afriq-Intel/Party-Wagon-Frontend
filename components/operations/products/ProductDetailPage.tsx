@@ -19,6 +19,10 @@ import {
   type ReactNode,
 } from "react";
 import {
+  PRODUCT_CATEGORIES,
+  productCategoryLabel,
+} from "@/lib/categories/product-categories";
+import {
   ageRestrictionLabel,
   formatOperationsPrice,
   formatProductUpdatedAt,
@@ -182,7 +186,7 @@ export function ProductDetailPage({
   const categoryOptions = Array.from(
     new Set([
       ...categories.map((entry) => entry.name),
-      ...(product ? [product.category] : []),
+      ...(product?.category ? [product.category] : []),
     ]),
   ).sort((a, b) => a.localeCompare(b));
 
@@ -199,7 +203,9 @@ export function ProductDetailPage({
 
   useEffect(() => {
     if (!isCreate) return;
-    const next = createEmptyDraft(categories[0]?.name ?? "Champagne");
+    const next = createEmptyDraft(
+      categories[0]?.name ?? PRODUCT_CATEGORIES[0].name,
+    );
     setDraft(next);
     setBaseline(next);
     setError(null);
@@ -642,6 +648,11 @@ export function ProductDetailPage({
                   }
                   className={fieldClass}
                 >
+                  {draft.category ? null : (
+                    <option value="" disabled>
+                      Select a category
+                    </option>
+                  )}
                   {categoryOptions.map((entry) => (
                     <option key={entry} value={entry}>
                       {entry}
@@ -731,7 +742,10 @@ export function ProductDetailPage({
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <ReadOnlyField label="Name" value={product!.name} />
               <ReadOnlyField label="Brand" value={product!.brand} />
-              <ReadOnlyField label="Category" value={product!.category} />
+              <ReadOnlyField
+                label="Category"
+                value={productCategoryLabel(product!.category)}
+              />
               <ReadOnlyField label="SKU" value={product!.sku} />
               <ReadOnlyField
                 label="Age restriction"

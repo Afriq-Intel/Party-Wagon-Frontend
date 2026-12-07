@@ -78,7 +78,7 @@ export function CartView() {
         <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10 xl:grid-cols-[minmax(0,1fr)_22rem]">
           <section
             aria-label="Cart items"
-            className="rounded-[1.75rem] border border-black/10 bg-white px-4 shadow-[8px_8px_0_0_rgba(109,0,255,0.08)] sm:px-6"
+            className="overflow-hidden rounded-[1.75rem] border border-black/10 bg-white px-4 shadow-[8px_8px_0_0_rgba(109,0,255,0.08)] sm:px-6"
           >
             {items.map((line) => (
               <CartLineItem

@@ -3,6 +3,11 @@
  * Not live Party Wagon inventory or backend records.
  * Replace with confirmed Operations products APIs later.
  */
+import {
+  getProductCategoryByName,
+  PRODUCT_CATEGORIES,
+  type ProductCategorySlug,
+} from "@/lib/categories/product-categories";
 import type {
   OperationsAgeRestriction,
   OperationsProduct,
@@ -24,17 +29,6 @@ export const OPERATIONS_PRODUCT_UOM_LABELS: Record<
   case: "Case",
   platter: "Platter",
 };
-
-export const OPERATIONS_PRODUCT_CATEGORIES: OperationsProductCategory[] = [
-  "Champagne",
-  "Soft Drinks",
-  "Cocktails",
-  "Beer",
-  "Vodka",
-  "Party Food",
-  "Spirits",
-  "Wine",
-];
 
 export const OPERATIONS_PRODUCT_STATUSES: OperationsProductStatus[] = [
   "published",
@@ -80,26 +74,29 @@ const VARIANT_DEFS: {
   { label: "Case of 12", packSize: 12, uom: "case", multiplier: 9.5 },
 ];
 
+function categoryName(slug: ProductCategorySlug): OperationsProductCategory {
+  return PRODUCT_CATEGORIES.find((category) => category.slug === slug)!.name;
+}
+
+/** Unassigned products (no approved category yet) stay unrestricted. */
 function ageForCategory(
   category: OperationsProductCategory,
 ): OperationsAgeRestriction {
-  if (category === "Soft Drinks" || category === "Party Food") return "none";
-  if (category === "Spirits" || category === "Vodka") return "18+";
-  return "18+";
+  return getProductCategoryByName(category)?.ageRestricted ? "18+" : "none";
 }
 
 function tagsFor(
   category: OperationsProductCategory,
   brand: string,
 ): string[] {
-  const base = [category.toLowerCase().replace(/\s+/g, "-"), "party-ready"];
+  const definition = getProductCategoryByName(category);
+  const base = definition ? [definition.slug, "party-ready"] : ["party-ready"];
   if (brand.toLowerCase().includes("party wagon")) {
     base.push("house");
   } else {
     base.push("branded");
   }
-  if (category === "Champagne" || category === "Wine") base.push("celebration");
-  if (category === "Cocktails") base.push("ready-to-pour");
+  if (definition?.slug === "wine-sparkling-wine") base.push("celebration");
   return base;
 }
 
@@ -167,7 +164,7 @@ const PRODUCT_SEEDS: SeedProduct[] = [
     description:
       "Signature brut champagne with bright citrus, white flowers and toasted brioche, ready for the toast.",
     sku: "PW-CHAMP-001",
-    category: "Champagne",
+    category: categoryName("wine-sparkling-wine"),
     priceGhs: 850,
     variantsCount: 3,
     status: "published",
@@ -185,7 +182,7 @@ const PRODUCT_SEEDS: SeedProduct[] = [
     description:
       "Bold, structured champagne with ripe fruit and a clean finish for celebration tables.",
     sku: "PW-CHAMP-002",
-    category: "Champagne",
+    category: categoryName("wine-sparkling-wine"),
     priceGhs: 920,
     variantsCount: 2,
     status: "published",
@@ -200,7 +197,7 @@ const PRODUCT_SEEDS: SeedProduct[] = [
     description:
       "Chilled crowd favourite for mixers, coolers and self-serve drink stations.",
     sku: "PW-SOFT-014",
-    category: "Soft Drinks",
+    category: categoryName("sodas"),
     priceGhs: 18,
     variantsCount: 4,
     status: "published",
@@ -218,7 +215,7 @@ const PRODUCT_SEEDS: SeedProduct[] = [
     description:
       "Bright orange soda for kids’ tables, mix stations and high-volume parties.",
     sku: "PW-SOFT-021",
-    category: "Soft Drinks",
+    category: categoryName("sodas"),
     priceGhs: 16,
     variantsCount: 3,
     status: "draft",
@@ -233,7 +230,7 @@ const PRODUCT_SEEDS: SeedProduct[] = [
     description:
       "Ready-to-pour espresso martini kit with rich coffee notes for late-night service.",
     sku: "PW-COCK-008",
-    category: "Cocktails",
+    category: categoryName("vodka-gin"),
     priceGhs: 240,
     variantsCount: 2,
     status: "published",
@@ -248,7 +245,7 @@ const PRODUCT_SEEDS: SeedProduct[] = [
     description:
       "Berry-forward mixer base for spritzes and batch cocktails. Currently inactive.",
     sku: "PW-COCK-011",
-    category: "Cocktails",
+    category: categoryName("bitters-liquers"),
     priceGhs: 185,
     variantsCount: 1,
     status: "inactive",
@@ -263,7 +260,7 @@ const PRODUCT_SEEDS: SeedProduct[] = [
     description:
       "Crisp lager six-pack for chill zones, outdoor setups and casual gatherings.",
     sku: "PW-BEER-003",
-    category: "Beer",
+    category: categoryName("beers-cidars"),
     priceGhs: 72,
     variantsCount: 5,
     status: "published",
@@ -281,7 +278,7 @@ const PRODUCT_SEEDS: SeedProduct[] = [
     description:
       "Smooth stout multipack for classic Ghanaian party tables and late pours.",
     sku: "PW-BEER-009",
-    category: "Beer",
+    category: categoryName("beers-cidars"),
     priceGhs: 68,
     variantsCount: 3,
     status: "published",
@@ -296,7 +293,7 @@ const PRODUCT_SEEDS: SeedProduct[] = [
     description:
       "Clean Swedish vodka for cocktails, shots and bartender stations.",
     sku: "PW-VODK-001",
-    category: "Vodka",
+    category: categoryName("vodka-gin"),
     priceGhs: 310,
     variantsCount: 4,
     status: "published",
@@ -314,7 +311,7 @@ const PRODUCT_SEEDS: SeedProduct[] = [
     description:
       "Reliable vodka staple for high-volume bars. Draft pending catalogue review.",
     sku: "PW-VODK-004",
-    category: "Vodka",
+    category: categoryName("vodka-gin"),
     priceGhs: 195,
     variantsCount: 3,
     status: "draft",
@@ -329,7 +326,8 @@ const PRODUCT_SEEDS: SeedProduct[] = [
     description:
       "Assorted finger foods platter sized for mid-size celebrations and office parties.",
     sku: "PW-FOOD-002",
-    category: "Party Food",
+    // No approved category for party food yet.
+    category: "",
     priceGhs: 280,
     variantsCount: 6,
     status: "published",
@@ -344,7 +342,8 @@ const PRODUCT_SEEDS: SeedProduct[] = [
     description:
       "Spiced chicken wings box with dipping sauces. High demand weekend SKU.",
     sku: "PW-FOOD-007",
-    category: "Party Food",
+    // No approved category for party food yet.
+    category: "",
     priceGhs: 220,
     variantsCount: 2,
     status: "published",
@@ -359,7 +358,7 @@ const PRODUCT_SEEDS: SeedProduct[] = [
     description:
       "Charcoal-mellowed Tennessee whiskey for neat pours and classic cocktails.",
     sku: "PW-SPIR-002",
-    category: "Spirits",
+    category: categoryName("whisky"),
     priceGhs: 420,
     variantsCount: 2,
     status: "published",
@@ -374,7 +373,7 @@ const PRODUCT_SEEDS: SeedProduct[] = [
     description:
       "Curated gin bottle for botanicals-forward service. Currently inactive.",
     sku: "PW-SPIR-015",
-    category: "Spirits",
+    category: categoryName("vodka-gin"),
     priceGhs: 360,
     variantsCount: 3,
     status: "inactive",
@@ -388,7 +387,7 @@ const PRODUCT_SEEDS: SeedProduct[] = [
     description:
       "Approachable red for dinners, receptions and gift add-ons.",
     sku: "PW-WINE-006",
-    category: "Wine",
+    category: categoryName("wine-sparkling-wine"),
     priceGhs: 145,
     variantsCount: 2,
     status: "published",
@@ -402,7 +401,7 @@ const PRODUCT_SEEDS: SeedProduct[] = [
     description:
       "Fresh white wine draft listing awaiting merchandising copy approval.",
     sku: "PW-WINE-010",
-    category: "Wine",
+    category: categoryName("wine-sparkling-wine"),
     priceGhs: 130,
     variantsCount: 2,
     status: "draft",
@@ -416,7 +415,7 @@ const PRODUCT_SEEDS: SeedProduct[] = [
     description:
       "Easy sparkling pack for brunch tables and welcome drinks.",
     sku: "PW-CHAMP-018",
-    category: "Champagne",
+    category: categoryName("wine-sparkling-wine"),
     priceGhs: 390,
     variantsCount: 1,
     status: "published",
@@ -431,7 +430,8 @@ const PRODUCT_SEEDS: SeedProduct[] = [
     description:
       "Cheese and accompaniments board for grazing tables. Inactive pending supplier refresh.",
     sku: "PW-FOOD-019",
-    category: "Party Food",
+    // No approved category for party food yet.
+    category: "",
     priceGhs: 260,
     variantsCount: 3,
     status: "inactive",

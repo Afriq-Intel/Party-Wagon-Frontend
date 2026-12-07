@@ -4,6 +4,11 @@
  * live catalogue / backend records. Replace with confirmed API data later.
  */
 import type { CategoryItem, ProductItem, TestimonialItem } from "@/types/homepage";
+import {
+  PRODUCT_CATEGORIES,
+  type ProductCategorySlug,
+} from "@/lib/categories/product-categories";
+import { SERVICE_CATEGORIES } from "@/lib/categories/service-categories";
 
 export const ANNOUNCEMENT_MESSAGES = [
   "Good times",
@@ -24,82 +29,69 @@ export const NAV_LINKS = [
   { label: "Behind the Party", href: "/about" },
 ] as const;
 
+/** Product categories first, then service categories (homepage "Shop by" strip). */
 export const MOCK_CATEGORIES: CategoryItem[] = [
-  {
-    id: "champagne",
-    name: "Champagne",
-    slug: "champagne",
-  },
-  {
-    id: "soft-drinks",
-    name: "Soft Drinks",
-    slug: "soft-drinks",
-  },
-  {
-    id: "cocktails",
-    name: "Cocktails",
-    slug: "cocktails",
-  },
-  {
-    id: "beer",
-    name: "Beer",
-    slug: "beer",
-  },
-  {
-    id: "vodka",
-    name: "Vodka",
-    slug: "vodka",
-  },
-  {
-    id: "dj",
-    name: "DJ",
-    slug: "dj",
-  },
+  ...PRODUCT_CATEGORIES.map((category) => ({
+    id: category.id,
+    name: category.name,
+    slug: category.slug,
+    href: `/catalogue?category=${category.slug}`,
+  })),
+  ...SERVICE_CATEGORIES.map((category) => ({
+    id: category.id,
+    name: category.name,
+    slug: category.slug,
+    href: `/services/${category.slug}`,
+  })),
 ];
+
+function categoryName(slug: ProductCategorySlug): string {
+  return PRODUCT_CATEGORIES.find((category) => category.slug === slug)!.name;
+}
 
 /**
  * Temporary Best Sellers demo content for homepage visual development.
- * Names/prices mirror the approved Figma homepage placeholders and are NOT
- * live catalogue / backend records. Imagery is local high-res Unsplash/Pexels
+ * Names/prices mirror the demo catalogue fixtures and are NOT live catalogue /
+ * backend records (illustrative GHS estimates only). Imagery is local
  * photography (see public/assets/products/ATTRIBUTION.md). No discount fields
  * are set — badges render only when real discount data exists.
  */
 export const MOCK_BEST_SELLERS: ProductItem[] = [
   {
     id: "heineken",
-    name: "Heineken | Lager | 5%",
+    name: "Heineken Lager",
     slug: "heineken-lager",
     image: "/assets/products/catalogue/heineken-packshot.jpg",
-    category: "Beer",
+    category: categoryName("beers-cidars"),
     // Demo "From" label — mirrors catalogue starting variant price, not live stock.
     priceLabel: "From GHS 12.00",
     rating: 4,
   },
   {
     id: "smirnoff",
-    name: "Smirnoff | No. 21",
+    name: "Smirnoff No. 21",
     slug: "smirnoff-no-21",
     image: "/assets/products/catalogue/smirnoff-packshot.jpg",
-    category: "Vodka",
-    priceLabel: "From GHS 45.00",
+    category: categoryName("vodka-gin"),
+    priceLabel: "From GHS 70.00",
     rating: 4,
   },
   {
     id: "dom-perignon",
-    name: "Prestige Sparkling | Vintage Blend",
-    slug: "prestige-sparkling",
-    image: "/assets/products/catalogue/champagne-glasses.jpg",
-    category: "Champagne",
-    priceLabel: "From GHS 1,200.00",
+    name: "Moët & Chandon Impérial Brut",
+    slug: "moet-chandon-imperial",
+    image: "/assets/products/catalogue/moet-imperial.jpg",
+    category: categoryName("wine-sparkling-wine"),
+    priceLabel: "From GHS 980.00",
     rating: 5,
   },
   {
     id: "sex-on-the-beach",
-    name: "Sex on the Beach",
-    slug: "sex-on-the-beach",
-    image: "/assets/products/catalogue/cocktail-packshot.jpg",
-    category: "Cocktails",
-    priceLabel: "From GHS 45.00",
+    name: "José Cuervo Especial Gold",
+    slug: "jose-cuervo-especial",
+    image: "/assets/products/catalogue/jose-cuervo.jpg",
+    category: categoryName("tequila"),
+    priceLabel: "From GHS 320.00",
     rating: 4,
   },
   {
@@ -107,35 +99,35 @@ export const MOCK_BEST_SELLERS: ProductItem[] = [
     name: "Coca-Cola Classic",
     slug: "coca-cola-classic",
     image: "/assets/products/catalogue/coca-cola-packshot.jpg",
-    category: "Soft Drinks",
-    priceLabel: "From GHS 12.00",
+    category: categoryName("sodas"),
+    priceLabel: "From GHS 10.00",
     rating: 4,
   },
   {
     id: "sprite",
-    name: "Citrus Burst Soft Drink",
-    slug: "citrus-burst-soda",
-    image: "/assets/products/catalogue/fanta-orange.jpg",
-    category: "Soft Drinks",
-    priceLabel: "From GHS 15.00",
+    name: "Lucozade Energy Original",
+    slug: "lucozade-energy",
+    image: "/assets/products/catalogue/lucozade-original.jpg",
+    category: categoryName("soft-drinks"),
+    priceLabel: "From GHS 18.00",
     rating: 4,
   },
   {
     id: "absolut-vodka",
-    name: "Absolut Vodka | Original",
+    name: "Absolut Vodka Original",
     slug: "absolut-vodka",
     image: "/assets/products/catalogue/absolut-packshot.jpg",
-    category: "Vodka",
-    priceLabel: "From GHS 180.00",
+    category: categoryName("vodka-gin"),
+    priceLabel: "From GHS 220.00",
     rating: 4,
   },
   {
     id: "jack-daniels",
-    name: "Oak Reserve Whiskey",
-    slug: "oak-reserve-whiskey",
+    name: "Johnnie Walker Black Label",
+    slug: "johnnie-walker-black",
     image: "/assets/products/catalogue/whiskey-packshot.jpg",
-    category: "Spirits",
-    priceLabel: "From GHS 250.00",
+    category: categoryName("whisky"),
+    priceLabel: "From GHS 520.00",
     rating: 5,
   },
 ];
@@ -173,7 +165,7 @@ export const FOOTER_GROUPS = [
     title: "Shop",
     links: [
       { label: "Party Essentials", href: "/catalogue" },
-      { label: "Merchandise", href: "/catalogue?category=merchandise" },
+      { label: "Shop by Category", href: "/catalogue#catalogue-categories" },
     ],
   },
   {

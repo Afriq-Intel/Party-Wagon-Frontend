@@ -3,9 +3,10 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Check, Minus, Plus } from "lucide-react";
+import { ArrowLeft, Check, Heart, Minus, Plus } from "lucide-react";
 import type { CatalogueProduct } from "@/types/catalogue";
 import { useCart } from "@/lib/cart/cart-context";
+import { useProductWishlist } from "@/lib/account/use-wishlist";
 import {
   cartLineKey,
   getDefaultVariant,
@@ -35,6 +36,11 @@ export function ProductDetail({ product }: ProductDetailProps) {
   const added = localAdded || recentlyAddedId === lineKey;
   const hasDiscount = Boolean(product.discountLabel);
   const canAdd = selectedVariant.inStock;
+  const {
+    saved: wishlisted,
+    toggle: toggleWishlist,
+    feedback: wishlistFeedback,
+  } = useProductWishlist(product.id, product.name);
 
   function handleSelectVariant(variantId: string) {
     setSelectedVariantId(variantId);
@@ -97,8 +103,12 @@ export function ProductDetail({ product }: ProductDetailProps) {
         <div>
           <p className="font-outfit text-xs font-semibold uppercase tracking-[0.16em] text-blue-lagoon">
             {product.brand}
-            <span className="mx-2 text-midnight-party/25">·</span>
-            {product.categoryName}
+            {product.categoryName ? (
+              <>
+                <span className="mx-2 text-midnight-party/25">·</span>
+                {product.categoryName}
+              </>
+            ) : null}
           </p>
           <h1 className="mt-3 font-oswald text-[clamp(2rem,8vw,3rem)] font-bold uppercase leading-tight tracking-wide text-midnight-party sm:text-5xl">
             {product.name}
@@ -197,7 +207,49 @@ export function ProductDetail({ product }: ProductDetailProps) {
                 </>
               )}
             </button>
+
+            <button
+              type="button"
+              onClick={toggleWishlist}
+              aria-pressed={wishlisted}
+              className={`inline-flex w-full items-center justify-center gap-2 rounded-lg border px-5 py-3.5 font-outfit text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster active:scale-[0.98] motion-reduce:transition-none sm:w-auto ${
+                wishlisted
+                  ? "border-radiant-rose bg-radiant-rose/10 text-radiant-rose hover:bg-radiant-rose/15"
+                  : "border-midnight-party/20 bg-white text-midnight-party hover:border-radiant-rose/50 hover:text-radiant-rose"
+              }`}
+            >
+              <Heart
+                size={18}
+                aria-hidden="true"
+                strokeWidth={2.25}
+                fill={wishlisted ? "currentColor" : "none"}
+              />
+              {wishlisted ? "Saved to Wishlist" : "Add to Wishlist"}
+            </button>
           </div>
+
+          <p
+            role="status"
+            aria-live="polite"
+            className="mt-2 min-h-5 font-outfit text-xs font-medium text-midnight-party/65"
+          >
+            {wishlistFeedback ? (
+              <>
+                {wishlistFeedback.message}
+                {wishlistFeedback.needsSignIn ? (
+                  <>
+                    {" "}
+                    <Link
+                      href="/account"
+                      className="font-semibold text-midnight-party underline underline-offset-2 hover:text-radiant-rose focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster"
+                    >
+                      Sign in
+                    </Link>
+                  </>
+                ) : null}
+              </>
+            ) : null}
+          </p>
 
           <div className="mt-10 rounded-2xl border border-black/10 bg-offwhite/40 p-5">
             <h2 className="font-oswald text-lg font-semibold uppercase tracking-wide text-midnight-party">
@@ -208,10 +260,12 @@ export function ProductDetail({ product }: ProductDetailProps) {
                 <dt className="font-semibold text-midnight-party">Brand</dt>
                 <dd>{product.brand}</dd>
               </div>
-              <div>
-                <dt className="font-semibold text-midnight-party">Category</dt>
-                <dd>{product.categoryName}</dd>
-              </div>
+              {product.categoryName ? (
+                <div>
+                  <dt className="font-semibold text-midnight-party">Category</dt>
+                  <dd>{product.categoryName}</dd>
+                </div>
+              ) : null}
               <div>
                 <dt className="font-semibold text-midnight-party">Selected</dt>
                 <dd>{selectedVariant.name}</dd>

@@ -1,3 +1,4 @@
+import { productCategoryLabel } from "@/lib/categories/product-categories";
 import { OPERATIONS_PRODUCTS_PAGE_SIZE } from "@/lib/data/operations-products";
 import type {
   OperationsProduct,
@@ -22,7 +23,7 @@ export function filterOperationsProducts(
     return (
       product.name.toLowerCase().includes(query) ||
       product.sku.toLowerCase().includes(query) ||
-      product.category.toLowerCase().includes(query)
+      productCategoryLabel(product.category).toLowerCase().includes(query)
     );
   });
 }

@@ -1,11 +1,8 @@
-export type ServiceAvailability = "available" | "coming-soon";
+import type { ServiceCategorySlug } from "@/lib/categories/service-categories";
 
-/** Route slugs for onboarded core service categories. */
-export type ServiceCategorySlug =
-  | "dj"
-  | "mixtologists"
-  | "catering"
-  | "mobile-bar";
+export type { ServiceCategorySlug };
+
+export type ServiceAvailability = "available" | "coming-soon";
 
 export type PartyService = {
   id: string;

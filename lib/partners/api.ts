@@ -1,8 +1,8 @@
 import { AuthApiError } from "@/lib/auth/api-error";
 import { isAuthMockEnabled } from "@/lib/auth/mock";
 import { getAccessToken } from "@/lib/auth/session";
-import { createMockPartnerApplications } from "@/lib/data/operations-partner-applications";
 import { submitPartnerApplicationMock } from "@/lib/data/partner-application";
+import { getMockPartnerApplicationsSnapshot } from "@/lib/operations/partner-applications-mock-store";
 import {
   extractBackendPartnerRequests,
   mapBackendPartnerRequest,
@@ -94,7 +94,7 @@ export async function fetchPartnerRequests(): Promise<
   OperationsPartnerApplication[]
 > {
   if (isAuthMockEnabled()) {
-    return createMockPartnerApplications();
+    return getMockPartnerApplicationsSnapshot();
   }
 
   const payload = await requestJson<unknown>("/partners/requests?limit=100", {
@@ -123,6 +123,35 @@ export async function submitPartnerApplication(
   });
 
   return mapSubmitPartnerRequestResponse(response, payload.businessName);
+}
+
+/**
+ * POST /admin/partners/{id}/approve — Ops verification approve.
+ * Confirmed in deployed OpenAPI (Verifications). No request body.
+ * Mock mode never calls this — decisions stay in the local applications store.
+ */
+export async function approvePartnerRequest(
+  partnerId: string,
+): Promise<void> {
+  if (isAuthMockEnabled()) {
+    throw new AuthApiError(
+      "Mock auth uses the local partner applications store for approvals.",
+      400,
+    );
+  }
+
+  const id = partnerId.trim();
+  if (!id) {
+    throw new AuthApiError("Partner application id is required.", 400);
+  }
+
+  await requestJson<unknown>(
+    `/admin/partners/${encodeURIComponent(id)}/approve`,
+    {
+      method: "POST",
+      auth: true,
+    },
+  );
 }
 
 export { AuthApiError };

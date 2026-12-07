@@ -12,7 +12,7 @@ export function PartnerApplicationSuccess({
   businessName,
 }: PartnerApplicationSuccessProps) {
   return (
-    <Reveal className="rounded-[1.75rem] border border-midnight-party/10 bg-white p-6 shadow-[8px_8px_0_0_rgba(51,16,56,0.12)] sm:p-8 lg:p-10">
+    <Reveal className="overflow-hidden rounded-[1.75rem] border border-midnight-party/10 bg-white p-6 shadow-[8px_8px_0_0_rgba(51,16,56,0.12)] sm:p-8 lg:p-10">
       <div className="mx-auto flex max-w-xl flex-col items-start text-left">
         <span className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-blue-lagoon/15 text-blue-lagoon">
           <CheckCircle2 size={32} aria-hidden="true" />

@@ -24,6 +24,7 @@ import { CatalogueCategoryNav } from "@/components/catalogue/CatalogueCategoryNa
 import { CatalogueFiltersBar } from "@/components/catalogue/CatalogueFilters";
 import { CatalogueProductGrid } from "@/components/catalogue/CatalogueProductGrid";
 import { DEMO_CATALOGUE_NOTICE } from "@/lib/data/catalogue-demo";
+import { resolveProductCategorySlug } from "@/lib/categories/product-categories";
 
 type CatalogueBrowserProps = {
   categories: CatalogueCategory[];
@@ -36,7 +37,7 @@ type CatalogueBrowserProps = {
 function filtersFromParams(params: URLSearchParams): CatalogueFilters {
   return {
     query: params.get("q") ?? "",
-    category: params.get("category"),
+    category: resolveProductCategorySlug(params.get("category")),
     brand: params.get("brand"),
     minPrice: parseOptionalNumber(params.get("min")),
     maxPrice: parseOptionalNumber(params.get("max")),
@@ -108,6 +109,19 @@ export function CatalogueBrowser({
     [products, filters],
   );
 
+  const requestedCategory = searchParams.get("category")?.trim() ?? "";
+  const unknownCategory =
+    requestedCategory && !resolveProductCategorySlug(requestedCategory)
+      ? requestedCategory.slice(0, 40)
+      : null;
+
+  const activeCategory = categories.find(
+    (category) => category.slug === filters.category,
+  );
+  const activeCategoryUnstocked =
+    activeCategory != null &&
+    !products.some((product) => product.categorySlug === activeCategory.slug);
+
   return (
     <>
       <CatalogueCategoryNav
@@ -136,6 +150,16 @@ export function CatalogueBrowser({
             </div>
           </div>
 
+          {unknownCategory ? (
+            <p
+              role="status"
+              className="mb-4 rounded-xl border border-lemon-twist/60 bg-lemon-twist/15 px-4 py-3 font-outfit text-sm text-midnight-party/80"
+            >
+              We couldn&apos;t find a &ldquo;{unknownCategory}&rdquo; category,
+              so here&apos;s everything in the catalogue.
+            </p>
+          ) : null}
+
           <div className="mb-8">
             <CatalogueFiltersBar
               filters={filters}
@@ -150,6 +174,16 @@ export function CatalogueBrowser({
           <CatalogueProductGrid
             products={visibleProducts}
             loading={isPending && visibleProducts.length === 0}
+            empty={
+              activeCategoryUnstocked
+                ? {
+                    title: `No ${activeCategory.name} yet`,
+                    message: `We're still stocking ${activeCategory.name}. Clear the category to browse everything else.`,
+                    actionLabel: "Clear category",
+                    onAction: () => updateFilters({ category: null }),
+                  }
+                : undefined
+            }
           />
 
           {source === "demo" ? (

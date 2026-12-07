@@ -2,6 +2,10 @@
  * Partner workspace — My Services types.
  * Shaped for a future partner_services API — mock UI only for now.
  */
+import {
+  SERVICE_CATEGORY_NAMES,
+  type ServiceCategoryName,
+} from "@/lib/categories/service-categories";
 
 export type PartnerServiceStatus = "active" | "draft" | "inactive";
 
@@ -10,14 +14,7 @@ export type PartnerServiceAvailability =
   | "limited"
   | "unavailable";
 
-export type PartnerServiceCategory =
-  | "DJ"
-  | "Mixologist"
-  | "Catering"
-  | "Mobile Bar"
-  | "MC & Hosting"
-  | "Event Décor"
-  | "Photography";
+export type PartnerServiceCategory = ServiceCategoryName;
 
 export type PartnerServicePackage = {
   id: string;
@@ -34,7 +31,8 @@ export type PartnerService = {
   /** Owning partner account id (OperationsPartnerAccount.partnerId). */
   partnerId: string;
   name: string;
-  category: PartnerServiceCategory;
+  /** Empty when the listing has no approved category yet. */
+  category: PartnerServiceCategory | "";
   description: string;
   image: string;
   /** Base / starting price in GHS. */
@@ -60,7 +58,7 @@ export type PartnerServiceFilters = {
 /** Editable payload for create / edit flows. */
 export type PartnerServiceEditInput = {
   name: string;
-  category: PartnerServiceCategory;
+  category: PartnerServiceCategory | "";
   description: string;
   image: string;
   priceGhs: number;
@@ -72,15 +70,8 @@ export type PartnerServiceEditInput = {
   packages: PartnerServicePackage[];
 };
 
-export const PARTNER_SERVICE_CATEGORIES: PartnerServiceCategory[] = [
-  "DJ",
-  "Mixologist",
-  "Catering",
-  "Mobile Bar",
-  "MC & Hosting",
-  "Event Décor",
-  "Photography",
-];
+export const PARTNER_SERVICE_CATEGORIES: PartnerServiceCategory[] =
+  SERVICE_CATEGORY_NAMES;
 
 export const PARTNER_SERVICE_STATUSES: PartnerServiceStatus[] = [
   "active",

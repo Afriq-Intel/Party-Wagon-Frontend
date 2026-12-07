@@ -17,6 +17,7 @@ import {
   useState,
   type ChangeEvent,
 } from "react";
+import { serviceCategoryLabel } from "@/lib/categories/service-categories";
 import {
   formatPartnerServicePrice,
   serviceToEditInput,
@@ -501,7 +502,7 @@ export function PartnerPricingPage() {
                           {service.name}
                         </Link>
                         <p className="mt-0.5 font-outfit text-[12px] text-midnight-party/45">
-                          {service.category}
+                          {serviceCategoryLabel(service.category)}
                         </p>
                       </td>
                       <td className="px-4 py-3.5 font-outfit text-[13px] font-semibold text-midnight-party">

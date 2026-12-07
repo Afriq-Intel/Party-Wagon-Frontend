@@ -45,8 +45,8 @@ export function CatalogueHero() {
           </h1>
 
           <p className="mt-6 max-w-lg font-outfit text-base leading-relaxed text-white/95 sm:text-lg">
-            Browse drinks, cocktails, and party food, then stack your cart for
-            the night. Where the party dey, we dey.
+            Browse beers, wines, whisky, soft drinks and more, then stack your
+            cart for the night. Where the party dey, we dey.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">

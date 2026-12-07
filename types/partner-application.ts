@@ -5,12 +5,12 @@
 
 export type PartnerCapability = "darkstore" | "service_provider" | "both";
 
-/** Selected business category — reuses product/service category names from existing lists. */
+/** Selected business category — reuses the client-approved product/service category names. */
 export type PartnerBusinessCategoryKind = "product" | "service";
 
 export type PartnerSelectedBusinessCategory = {
   kind: PartnerBusinessCategoryKind;
-  /** Matches OPERATIONS_PRODUCT_CATEGORIES or PARTNER_SERVICE_CATEGORIES */
+  /** Matches PRODUCT_CATEGORY_NAMES or SERVICE_CATEGORY_NAMES */
   name: string;
 };
 

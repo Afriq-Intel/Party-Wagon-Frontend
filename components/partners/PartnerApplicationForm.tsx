@@ -254,7 +254,7 @@ export function PartnerApplicationForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-[1.75rem] border border-midnight-party/10 bg-white p-5 shadow-[8px_8px_0_0_rgba(51,16,56,0.12)] sm:p-7 lg:p-9"
+      className="overflow-hidden rounded-[1.75rem] border border-midnight-party/10 bg-white p-5 shadow-[8px_8px_0_0_rgba(51,16,56,0.12)] sm:p-7 lg:p-9"
       aria-describedby={submitError ? `${formId}-submit-error` : undefined}
     >
       <div className="mb-6 border-b border-midnight-party/8 pb-5">
@@ -502,7 +502,7 @@ export function PartnerApplicationForm() {
               value={form.productsOffered}
               onChange={(e) => updateField("productsOffered", e.target.value)}
               className={`${inputClass} resize-y min-h-[5.5rem]`}
-              placeholder="e.g. beers, soft drinks, party platters, ice…"
+              placeholder="e.g. beers, soft drinks, malts, water, ice creams…"
               aria-invalid={Boolean(errors.productsOffered)}
             />
           </Field>
@@ -523,7 +523,7 @@ export function PartnerApplicationForm() {
               value={form.servicesOffered}
               onChange={(e) => updateField("servicesOffered", e.target.value)}
               className={`${inputClass} resize-y min-h-[5.5rem]`}
-              placeholder="e.g. DJ packages, catering, mobile bar…"
+              placeholder="e.g. draught beer (Bubra), cocktail bar, khebabs…"
               aria-invalid={Boolean(errors.servicesOffered)}
             />
           </Field>

@@ -10,6 +10,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { AuthApiError } from "@/lib/auth/api-error";
 import { formatDocumentSize } from "@/lib/data/partner-application";
 import { formatBusinessCategoryLabel } from "@/lib/data/partner-application";
 import {
@@ -140,21 +141,23 @@ export function PartnerApplicationDetailPage({
     refreshApplications,
   } = usePartnerApplications();
   const [notice, setNotice] = useState<string | null>(null);
+  const [noticeTone, setNoticeTone] = useState<"success" | "error">("success");
   const [dialog, setDialog] = useState<ReviewDialog | null>(null);
+  const [deciding, setDeciding] = useState(false);
   const loading = loadStatus === "loading";
   const hasError = loadStatus === "error";
 
   useEffect(() => {
-    if (!notice) return;
+    if (!notice || noticeTone === "error") return;
     const timer = window.setTimeout(() => setNotice(null), 3600);
     return () => window.clearTimeout(timer);
-  }, [notice]);
+  }, [notice, noticeTone]);
 
   const application = getApplication(applicationId);
 
   if (loading) {
     return (
-      <main className="mx-auto flex w-full max-w-[1100px] flex-1 flex-col items-center justify-center gap-3 px-4 py-16">
+      <main className="mx-auto flex w-full min-w-0 max-w-[1100px] flex-1 flex-col items-center justify-center gap-3 px-4 py-16">
         <div
           className="h-8 w-8 animate-spin rounded-full border-2 border-midnight-party/15 border-t-midnight-party"
           aria-hidden="true"
@@ -168,7 +171,7 @@ export function PartnerApplicationDetailPage({
 
   if (hasError) {
     return (
-      <main className="mx-auto flex w-full max-w-[1100px] flex-1 flex-col gap-4 px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto flex w-full min-w-0 max-w-[1100px] flex-1 flex-col gap-4 px-4 py-8 sm:px-6 lg:px-8">
         <Link
           href="/operations/partners/applications"
           className="inline-flex items-center gap-2 self-start font-outfit text-[13px] font-semibold text-lilac-luster transition hover:text-midnight-party"
@@ -200,7 +203,7 @@ export function PartnerApplicationDetailPage({
 
   if (!application) {
     return (
-      <main className="mx-auto flex w-full max-w-[1100px] flex-1 flex-col gap-4 px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto flex w-full min-w-0 max-w-[1100px] flex-1 flex-col gap-4 px-4 py-8 sm:px-6 lg:px-8">
         <Link
           href="/operations/partners/applications"
           className="inline-flex items-center gap-2 self-start font-outfit text-[13px] font-semibold text-lilac-luster transition hover:text-midnight-party"
@@ -228,48 +231,98 @@ export function PartnerApplicationDetailPage({
     current.capability === "both";
 
   function closeDialog() {
+    if (deciding) return;
     setDialog(null);
   }
 
-  function handleApprove() {
-    const result = applyDecision(current.id, { type: "approve" });
-    setDialog(null);
-    if (!result) return;
+  async function handleApprove() {
+    if (deciding) return;
+    setDeciding(true);
+    setNotice(null);
+    try {
+      const result = await applyDecision(current.id, { type: "approve" });
+      setDialog(null);
+      if (!result) return;
 
-    if (result.partnerCreated && result.partner) {
+      setNoticeTone("success");
+      if (result.partnerCreated && result.partner) {
+        setNotice(
+          `“${result.application.businessName}” approved. Partner ${result.partner.partnerId} created with Pending first login. Temporary credentials marked sent securely (password not shown).`,
+        );
+      } else if (result.partner) {
+        setNotice(
+          `“${result.application.businessName}” is already approved. Partner ${result.partner.partnerId} already exists. Duplicate account creation skipped.`,
+        );
+      } else if (result.application.partnerId) {
+        setNotice(
+          `“${result.application.businessName}” approved. Partner account ${result.application.partnerId} is ready.`,
+        );
+      } else {
+        setNotice(`“${result.application.businessName}” approved.`);
+      }
+    } catch (error) {
+      setNoticeTone("error");
       setNotice(
-        `“${result.application.businessName}” approved. Partner ${result.partner.partnerId} created with Pending first login. Temporary credentials marked sent securely (password not shown).`,
+        error instanceof AuthApiError
+          ? error.message
+          : "Could not approve this application. Please try again.",
       );
-    } else if (result.partner) {
-      setNotice(
-        `“${result.application.businessName}” is already approved. Partner ${result.partner.partnerId} already exists. Duplicate account creation skipped.`,
-      );
-    } else {
-      setNotice(`“${result.application.businessName}” approved.`);
+    } finally {
+      setDeciding(false);
     }
   }
 
-  function handleReject(reason: string) {
-    const result = applyDecision(current.id, {
-      type: "reject",
-      reason,
-    });
-    setDialog(null);
-    if (result) {
-      setNotice(`“${result.application.businessName}” was rejected.`);
+  async function handleReject(reason: string) {
+    if (deciding) return;
+    setDeciding(true);
+    setNotice(null);
+    try {
+      const result = await applyDecision(current.id, {
+        type: "reject",
+        reason,
+      });
+      setDialog(null);
+      if (result) {
+        setNoticeTone("success");
+        setNotice(`“${result.application.businessName}” was rejected.`);
+      }
+    } catch (error) {
+      setNoticeTone("error");
+      setNotice(
+        error instanceof AuthApiError
+          ? error.message
+          : "Could not reject this application. Please try again.",
+      );
+    } finally {
+      setDeciding(false);
     }
   }
 
-  function handleRequestInfo(message: string) {
-    const result = applyDecision(current.id, {
-      type: "request_more_info",
-      message,
-    });
-    setDialog(null);
-    if (result) {
+  async function handleRequestInfo(message: string) {
+    if (deciding) return;
+    setDeciding(true);
+    setNotice(null);
+    try {
+      const result = await applyDecision(current.id, {
+        type: "request_more_info",
+        message,
+      });
+      setDialog(null);
+      if (result) {
+        setNoticeTone("success");
+        setNotice(
+          `More information requested for “${result.application.businessName}”.`,
+        );
+      }
+    } catch (error) {
+      setNoticeTone("error");
       setNotice(
-        `More information requested for “${result.application.businessName}”.`,
+        error instanceof AuthApiError
+          ? error.message
+          : "Could not request more information. Please try again.",
       );
+    } finally {
+      setDeciding(false);
     }
   }
 
@@ -304,8 +357,12 @@ export function PartnerApplicationDetailPage({
 
       {notice ? (
         <div
-          role="status"
-          className="rounded-xl border border-lilac-luster/25 bg-lilac-luster/5 px-4 py-3 font-outfit text-[13px] text-midnight-party"
+          role={noticeTone === "error" ? "alert" : "status"}
+          className={`rounded-xl border px-4 py-3 font-outfit text-[13px] ${
+            noticeTone === "error"
+              ? "border-radiant-rose/30 bg-radiant-rose/8 text-radiant-rose"
+              : "border-lilac-luster/25 bg-lilac-luster/5 text-midnight-party"
+          }`}
         >
           {notice}
         </div>
@@ -496,21 +553,30 @@ export function PartnerApplicationDetailPage({
         <ApproveApplicationModal
           application={current}
           onClose={closeDialog}
-          onConfirm={handleApprove}
+          onConfirm={() => {
+            void handleApprove();
+          }}
+          submitting={deciding}
         />
       ) : null}
       {dialog === "reject" ? (
         <RejectApplicationModal
           application={current}
           onClose={closeDialog}
-          onConfirm={handleReject}
+          onConfirm={(reason) => {
+            void handleReject(reason);
+          }}
+          submitting={deciding}
         />
       ) : null}
       {dialog === "more_info" ? (
         <RequestMoreInfoModal
           application={current}
           onClose={closeDialog}
-          onConfirm={handleRequestInfo}
+          onConfirm={(message) => {
+            void handleRequestInfo(message);
+          }}
+          submitting={deciding}
         />
       ) : null}
     </main>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Check, Plus } from "lucide-react";
 import type { CatalogueProduct } from "@/types/catalogue";
 import { useCart } from "@/lib/cart/cart-context";
+import { WishlistHeartButton } from "@/components/catalogue/WishlistHeartButton";
 import {
   cartLineKey,
   getCataloguePriceLabel,
@@ -76,17 +77,26 @@ export function CatalogueProductCard({ product }: CatalogueProductCardProps) {
           ) : null}
 
           {!product.inStock ? (
-            <span className="absolute right-3 top-3 rounded-md bg-midnight-party/85 px-2.5 py-1 font-outfit text-[11px] font-semibold uppercase tracking-wide text-white">
+            <span className="absolute bottom-3 left-3 rounded-md bg-midnight-party/85 px-2.5 py-1 font-outfit text-[11px] font-semibold uppercase tracking-wide text-white">
               Out of stock
             </span>
           ) : null}
+
+          <WishlistHeartButton
+            productId={product.id}
+            productName={product.name}
+          />
         </div>
 
         <div className="flex flex-1 flex-col gap-1.5 px-3.5 pb-3 sm:px-4">
           <p className="font-outfit text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-lagoon">
             {product.brand}
-            <span className="mx-1.5 text-midnight-party/25">·</span>
-            {product.categoryName}
+            {product.categoryName ? (
+              <>
+                <span className="mx-1.5 text-midnight-party/25">·</span>
+                {product.categoryName}
+              </>
+            ) : null}
           </p>
           <h3 className="line-clamp-2 font-outfit text-sm font-semibold leading-snug text-midnight-party transition group-hover:text-lilac-luster sm:text-[0.95rem]">
             {product.name}

@@ -141,7 +141,7 @@ export function OperationsPartnerApplicationsPage() {
       </div>
 
       <section className={`${cardClass} p-4 sm:p-5`}>
-        <div className="flex flex-col gap-3 md:flex-row md:items-end">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
           <div className="min-w-0 flex-1">
             <label
               htmlFor={searchId}

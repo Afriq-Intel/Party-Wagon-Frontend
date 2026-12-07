@@ -14,7 +14,7 @@ export function PaymentAddressCard({ session }: PaymentAddressCardProps) {
   return (
     <section
       aria-labelledby="payment-address-heading"
-      className="rounded-[1.75rem] border border-black/10 bg-white p-5 shadow-[8px_8px_0_0_rgba(109,0,255,0.08)] sm:p-6"
+      className="overflow-hidden rounded-[1.75rem] border border-black/10 bg-white p-5 shadow-[8px_8px_0_0_rgba(109,0,255,0.08)] sm:p-6"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-3">

@@ -204,7 +204,7 @@ export function OrderDetailPage({ orderId }: { orderId: string }) {
 
   if (loading || !ready) {
     return (
-      <main className="mx-auto flex w-full max-w-[1100px] flex-1 flex-col items-center justify-center gap-3 px-4 py-16">
+      <main className="mx-auto flex w-full min-w-0 max-w-[1100px] flex-1 flex-col items-center justify-center gap-3 px-4 py-16">
         <div
           className="h-8 w-8 animate-spin rounded-full border-2 border-midnight-party/15 border-t-midnight-party"
           aria-hidden="true"
@@ -218,7 +218,7 @@ export function OrderDetailPage({ orderId }: { orderId: string }) {
 
   if (!order) {
     return (
-      <main className="mx-auto flex w-full max-w-[1100px] flex-1 flex-col gap-4 px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto flex w-full min-w-0 max-w-[1100px] flex-1 flex-col gap-4 px-4 py-8 sm:px-6 lg:px-8">
         <Link
           href="/operations/orders/review"
           className="inline-flex items-center gap-2 self-start font-outfit text-[13px] font-semibold text-lilac-luster transition hover:text-midnight-party"
@@ -460,7 +460,7 @@ export function OrderDetailPage({ orderId }: { orderId: string }) {
                 Ordered vs available mock stock for Ops review.
               </p>
             </div>
-            <div className="hidden overflow-x-auto sm:block">
+            <div className="hidden overflow-x-auto lg:block">
               <table className="min-w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-black/5 bg-[#fbf8fa]">
@@ -564,7 +564,7 @@ export function OrderDetailPage({ orderId }: { orderId: string }) {
                 </tbody>
               </table>
             </div>
-            <ul className="divide-y divide-black/5 sm:hidden">
+            <ul className="divide-y divide-black/5 lg:hidden">
               {current.lines.map((line) => {
                 const stock = stockByLineKey.get(
                   `${line.productId}::${line.variantId}`,

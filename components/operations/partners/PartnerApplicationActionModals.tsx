@@ -107,10 +107,12 @@ export function ApproveApplicationModal({
   application,
   onClose,
   onConfirm,
+  submitting = false,
 }: {
   application: OperationsPartnerApplication;
   onClose: () => void;
   onConfirm: () => void;
+  submitting?: boolean;
 }) {
   return (
     <ModalShell title="Approve application" onClose={onClose}>
@@ -129,16 +131,18 @@ export function ApproveApplicationModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full border border-midnight-party/15 px-4 py-2.5 font-outfit text-[13px] font-semibold text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster"
+            disabled={submitting}
+            className="rounded-full border border-midnight-party/15 px-4 py-2.5 font-outfit text-[13px] font-semibold text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster disabled:cursor-not-allowed disabled:opacity-60"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="rounded-full bg-midnight-party px-4 py-2.5 font-outfit text-[13px] font-semibold text-white transition hover:bg-lilac-luster"
+            disabled={submitting}
+            className="rounded-full bg-midnight-party px-4 py-2.5 font-outfit text-[13px] font-semibold text-white transition hover:bg-lilac-luster disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Approve &amp; create partner
+            {submitting ? "Saving…" : "Approve & create partner"}
           </button>
         </div>
       </div>
@@ -150,10 +154,12 @@ export function RejectApplicationModal({
   application,
   onClose,
   onConfirm,
+  submitting = false,
 }: {
   application: OperationsPartnerApplication;
   onClose: () => void;
   onConfirm: (reason: string) => void;
+  submitting?: boolean;
 }) {
   const reasonId = useId();
   const [reason, setReason] = useState("");
@@ -161,6 +167,7 @@ export function RejectApplicationModal({
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (submitting) return;
     const trimmed = reason.trim();
     if (!trimmed) {
       setError("A rejection reason is required.");
@@ -207,15 +214,17 @@ export function RejectApplicationModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full border border-midnight-party/15 px-4 py-2.5 font-outfit text-[13px] font-semibold text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster"
+            disabled={submitting}
+            className="rounded-full border border-midnight-party/15 px-4 py-2.5 font-outfit text-[13px] font-semibold text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster disabled:cursor-not-allowed disabled:opacity-60"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="rounded-full bg-radiant-rose px-4 py-2.5 font-outfit text-[13px] font-semibold text-white transition hover:bg-radiant-rose/90"
+            disabled={submitting}
+            className="rounded-full bg-radiant-rose px-4 py-2.5 font-outfit text-[13px] font-semibold text-white transition hover:bg-radiant-rose/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Confirm rejection
+            {submitting ? "Saving…" : "Confirm rejection"}
           </button>
         </div>
       </form>
@@ -227,10 +236,12 @@ export function RequestMoreInfoModal({
   application,
   onClose,
   onConfirm,
+  submitting = false,
 }: {
   application: OperationsPartnerApplication;
   onClose: () => void;
   onConfirm: (message: string) => void;
+  submitting?: boolean;
 }) {
   const messageId = useId();
   const [message, setMessage] = useState("");
@@ -238,6 +249,7 @@ export function RequestMoreInfoModal({
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (submitting) return;
     const trimmed = message.trim();
     if (!trimmed) {
       setError("Add a short message describing what you need.");
@@ -285,15 +297,17 @@ export function RequestMoreInfoModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full border border-midnight-party/15 px-4 py-2.5 font-outfit text-[13px] font-semibold text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster"
+            disabled={submitting}
+            className="rounded-full border border-midnight-party/15 px-4 py-2.5 font-outfit text-[13px] font-semibold text-midnight-party transition hover:border-lilac-luster/40 hover:text-lilac-luster disabled:cursor-not-allowed disabled:opacity-60"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="rounded-full bg-lilac-luster px-4 py-2.5 font-outfit text-[13px] font-semibold text-white transition hover:bg-lilac-luster/90"
+            disabled={submitting}
+            className="rounded-full bg-lilac-luster px-4 py-2.5 font-outfit text-[13px] font-semibold text-white transition hover:bg-lilac-luster/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Send request
+            {submitting ? "Saving…" : "Send request"}
           </button>
         </div>
       </form>

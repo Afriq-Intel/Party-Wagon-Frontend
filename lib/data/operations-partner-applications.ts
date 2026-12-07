@@ -130,9 +130,8 @@ const MOCK_PARTNER_APPLICATIONS: OperationsPartnerApplication[] = [
     address: "Spintex Road, Accra",
     capability: "darkstore",
     businessCategories: [
-      { kind: "product", name: "Beer" },
+      { kind: "product", name: "Beers & Cidars" },
       { kind: "product", name: "Soft Drinks" },
-      { kind: "product", name: "Party Food" },
     ],
     description:
       "Darkstore stocking beers, soft drinks, ice, and party platters for same-day fulfilment across Accra East.",
@@ -168,10 +167,8 @@ const MOCK_PARTNER_APPLICATIONS: OperationsPartnerApplication[] = [
     phone: "+233 20 441 7780",
     address: "Osu, Accra",
     capability: "service_provider",
-    businessCategories: [
-      { kind: "service", name: "DJ" },
-      { kind: "service", name: "MC & Hosting" },
-    ],
+    // DJ and MC & Hosting have no client-approved service category.
+    businessCategories: [],
     description:
       "Wedding and corporate DJ packages with sound setup across Greater Accra.",
     productsOffered: "",
@@ -202,12 +199,9 @@ const MOCK_PARTNER_APPLICATIONS: OperationsPartnerApplication[] = [
     address: "Ahodwo, Kumasi",
     capability: "both",
     businessCategories: [
-      { kind: "product", name: "Champagne" },
-      { kind: "product", name: "Wine" },
+      { kind: "product", name: "Wine & Sparkling Wine" },
       { kind: "product", name: "Soft Drinks" },
-      { kind: "product", name: "Party Food" },
-      { kind: "service", name: "Mobile Bar" },
-      { kind: "service", name: "Catering" },
+      { kind: "service", name: "Cocktail Bar" },
     ],
     description:
       "Regional darkstore plus mobile bar and catering crews for Ashanti Region events.",
@@ -245,8 +239,7 @@ const MOCK_PARTNER_APPLICATIONS: OperationsPartnerApplication[] = [
     address: "Cape Coast",
     capability: "service_provider",
     businessCategories: [
-      { kind: "service", name: "Mobile Bar" },
-      { kind: "service", name: "Mixologist" },
+      { kind: "service", name: "Cocktail Bar" },
     ],
     description:
       "Premium mobile cocktail bar for beach weddings and private dinners.",
@@ -274,7 +267,7 @@ const MOCK_PARTNER_APPLICATIONS: OperationsPartnerApplication[] = [
     capability: "darkstore",
     businessCategories: [
       { kind: "product", name: "Soft Drinks" },
-      { kind: "product", name: "Party Food" },
+      { kind: "product", name: "Water" },
     ],
     description:
       "Proposed darkstore covering Tamale with soft drinks and packaged snacks.",
@@ -306,10 +299,7 @@ const MOCK_PARTNER_APPLICATIONS: OperationsPartnerApplication[] = [
     address: "East Legon, Accra",
     capability: "both",
     businessCategories: [
-      { kind: "product", name: "Champagne" },
-      { kind: "product", name: "Cocktails" },
-      { kind: "product", name: "Party Food" },
-      { kind: "service", name: "Event Décor" },
+      { kind: "product", name: "Wine & Sparkling Wine" },
     ],
     description:
       "Boutique event supplier offering décor packages and a small curated drinks catalogue.",

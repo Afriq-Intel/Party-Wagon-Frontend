@@ -39,7 +39,7 @@ function HeaderChrome() {
     >
       {/* Figma: nav row is links + search + account/cart — logo lives in the hero */}
       <div
-        className={`mx-auto flex max-w-7xl items-center gap-4 px-4 transition-[padding] duration-300 ease-out sm:px-6 lg:gap-8 lg:px-8 ${
+        className={`mx-auto flex w-full min-w-0 max-w-7xl items-center gap-4 px-4 transition-[padding] duration-300 ease-out sm:px-6 lg:gap-8 lg:px-8 ${
           scrolled ? "py-2.5 lg:py-3" : "py-3 lg:py-4"
         }`}
       >

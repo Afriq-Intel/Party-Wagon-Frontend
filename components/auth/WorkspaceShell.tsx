@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/auth-context";
+import { getLoginPathForRole } from "@/lib/auth/post-login";
 
 type WorkspaceShellProps = {
   workspaceLabel: string;
@@ -59,8 +60,8 @@ export function WorkspaceShell({
           <button
             type="button"
             onClick={() => {
-              void logout().then(() => {
-                router.replace("/account");
+              void logout().then((role) => {
+                router.replace(getLoginPathForRole(role));
               });
             }}
             className="shrink-0 rounded-full border border-midnight-party/15 bg-white px-4 py-2.5 font-outfit text-xs font-semibold uppercase tracking-wide text-midnight-party transition hover:border-radiant-rose hover:text-radiant-rose focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lilac-luster"

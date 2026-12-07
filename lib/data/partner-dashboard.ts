@@ -275,7 +275,7 @@ export const SERVICE_PROVIDER_DASHBOARD: PartnerDashboardCopy = {
     {
       id: "s2",
       title: "Booking confirmed · #PW-1048",
-      detail: "Garden Wedding · Catering · Wed, 18 Nov",
+      detail: "Garden Wedding · Wedding buffet · Wed, 18 Nov",
       timeAgo: "32 min ago",
       kind: "booking",
     },
@@ -291,7 +291,7 @@ export const SERVICE_PROVIDER_DASHBOARD: PartnerDashboardCopy = {
     day: "18",
     month: "NOV",
     title: "Garden Wedding",
-    meta: "Catering · 2:00 PM · 80 guests",
+    meta: "Wedding buffet · 2:00 PM · 80 guests",
     href: "/partner/bookings",
   },
 };

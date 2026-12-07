@@ -44,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${oswald.variable} ${outfit.variable} ${obloquy.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-outfit text-midnight-party">
+      <body className="flex min-h-full min-w-0 flex-col overflow-x-hidden font-outfit text-midnight-party">
         <AuthProvider>
           <CartProvider>
             <CheckoutSessionProvider>

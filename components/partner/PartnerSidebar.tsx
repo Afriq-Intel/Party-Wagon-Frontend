@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { LogOut, X } from "lucide-react";
 import { PartnerNavIconGlyph } from "@/components/partner/PartnerNavIcons";
 import { useAuth } from "@/lib/auth/auth-context";
+import { getLoginPathForRole } from "@/lib/auth/post-login";
 import {
   findPartnerAccountByEmail,
   getPartnerCapability,
@@ -85,8 +86,8 @@ function SidebarChrome({
 
   async function handleLogout() {
     onNavigate?.();
-    await logout();
-    router.replace("/account");
+    const role = await logout();
+    router.replace(getLoginPathForRole(role));
   }
 
   return (

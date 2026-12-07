@@ -2,6 +2,7 @@ export type CategoryItem = {
   id: string;
   name: string;
   slug: string;
+  href: string;
 };
 
 export type ProductItem = {

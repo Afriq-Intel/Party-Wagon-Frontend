@@ -95,7 +95,9 @@ export function buildGlobalSearchResults(
     kind: "product",
     id: product.id,
     title: product.name,
-    subtitle: `${product.brand} · ${product.categoryName}`,
+    subtitle: product.categoryName
+      ? `${product.brand} · ${product.categoryName}`
+      : product.brand,
     href: `/catalogue/${product.slug}`,
     image: product.image,
     priceLabel: getCataloguePriceLabel(product),

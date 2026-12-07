@@ -18,7 +18,7 @@ export function CheckoutDeliverySection({
   return (
     <section
       aria-labelledby="checkout-delivery-heading"
-      className="rounded-[1.75rem] border border-black/10 bg-white p-5 shadow-[8px_8px_0_0_rgba(109,0,255,0.08)] sm:p-6"
+      className="overflow-hidden rounded-[1.75rem] border border-black/10 bg-white p-5 shadow-[8px_8px_0_0_rgba(109,0,255,0.08)] sm:p-6"
     >
       <div className="flex items-start gap-3">
         <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-lagoon/15 text-blue-lagoon">

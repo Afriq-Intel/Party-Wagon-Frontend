@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { ProductImageThumb } from "@/components/operations/products/ProductImageThumb";
+import { serviceCategoryLabel } from "@/lib/categories/service-categories";
 import {
   partnerServiceStatusHint,
   partnerServiceStatusLabel,
@@ -132,7 +133,7 @@ export function ServiceChangeStatusModal({
             {service.name}
           </p>
           <p className="mt-0.5 font-outfit text-[12px] text-midnight-party/50">
-            {service.category}
+            {serviceCategoryLabel(service.category)}
           </p>
           <div className="mt-2">
             <ServiceStatusBadge status={service.status} />

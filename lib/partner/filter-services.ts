@@ -1,3 +1,4 @@
+import { serviceCategoryLabel } from "@/lib/categories/service-categories";
 import { PARTNER_SERVICES_PAGE_SIZE } from "@/lib/data/partner-services";
 import type {
   PartnerService,
@@ -18,7 +19,7 @@ export function filterPartnerServices(
 
     return (
       service.name.toLowerCase().includes(query) ||
-      service.category.toLowerCase().includes(query) ||
+      serviceCategoryLabel(service.category).toLowerCase().includes(query) ||
       service.description.toLowerCase().includes(query) ||
       service.availabilityNotes.toLowerCase().includes(query)
     );

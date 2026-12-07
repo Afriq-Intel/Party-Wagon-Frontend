@@ -8,6 +8,10 @@ import {
   mockRefreshAuthTokens,
 } from "@/lib/auth/mock";
 import {
+  completePartnerFirstLoginPasswordChange as completeMockPartnerFirstLoginPasswordChange,
+  findPartnerAccountByEmail,
+} from "@/lib/auth/partner-mock-store";
+import {
   clearTokens,
   getAccessToken,
   getStoredTokens,
@@ -215,7 +219,14 @@ export async function refreshAuthTokens(): Promise<AuthTokens> {
   return tokens;
 }
 
-/** POST /auth/logout — optional body: { refreshToken } */
+/**
+ * POST /auth/logout — optional body: { refreshToken }
+ *
+ * Tokens are only cleared once the server has really ended the session. A
+ * failed/offline call previously wiped them anyway, which looked like a
+ * successful sign-out while the refresh token stayed valid on the backend.
+ * Callers fall back to clearTokens() so the local session still ends.
+ */
 export async function logoutRemote(): Promise<void> {
   if (isAuthMockEnabled()) {
     try {
@@ -227,15 +238,47 @@ export async function logoutRemote(): Promise<void> {
   }
 
   const stored = getStoredTokens();
-  try {
-    await requestJson<void>("/auth/logout", {
-      method: "POST",
-      body: JSON.stringify(
-        stored?.refreshToken ? { refreshToken: stored.refreshToken } : {},
-      ),
-    });
-  } finally {
-    clearTokens();
+  await requestJson<void>("/auth/logout", {
+    method: "POST",
+    body: JSON.stringify(
+      stored?.refreshToken ? { refreshToken: stored.refreshToken } : {},
+    ),
+  });
+  clearTokens();
+}
+
+/**
+ * Completes a vendor first-login password change for the signed-in user.
+ *
+ * Mock auth updates the local partner directory (which `/auth/me` mock reads).
+ * Live auth has no confirmed authenticated change-password endpoint yet — only
+ * `POST /auth/password/forgot` + `POST /auth/password/reset` (OTP), which are
+ * a different flow — so this refuses rather than inventing an API.
+ */
+export async function completePartnerFirstLoginPasswordChange(args: {
+  email: string;
+  newPassword: string;
+  confirmPassword: string;
+}): Promise<void> {
+  if (!isAuthMockEnabled()) {
+    throw new AuthApiError(
+      "First-login password change is not available against the live API yet. Use password reset once the account is active, or enable mock auth for local partner testing.",
+      501,
+    );
+  }
+
+  const partner = findPartnerAccountByEmail(args.email);
+  if (!partner) {
+    throw new AuthApiError("Partner account not found for this session.", 404);
+  }
+
+  const result = completeMockPartnerFirstLoginPasswordChange(
+    partner.partnerId,
+    args.newPassword,
+    args.confirmPassword,
+  );
+  if (!result.ok) {
+    throw new AuthApiError(result.error, 400);
   }
 }
 

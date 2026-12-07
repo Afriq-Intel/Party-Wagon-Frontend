@@ -2,9 +2,11 @@
  * MOCK DATA — Partner My Services visual development only.
  * Not live partner_services records. Replace with confirmed partner APIs later.
  */
+import { isServiceCategoryName } from "@/lib/categories/service-categories";
 import type {
   PartnerService,
   PartnerServiceAvailability,
+  PartnerServiceCategory,
   PartnerServiceEditInput,
   PartnerServiceStatus,
 } from "@/types/partner-services";
@@ -27,6 +29,24 @@ export const MOCK_PARTNER_SERVICE_IMAGE_POOL = [
   "/assets/services/providers/catering-provider-1.jpg",
   "/assets/services/providers/bar-provider-1.jpg",
 ] as const;
+
+const LEGACY_PARTNER_SERVICE_CATEGORIES: Record<string, PartnerServiceCategory> =
+  {
+    Mixologist: "Cocktail Bar",
+    "Mobile Bar": "Cocktail Bar",
+  };
+
+/**
+ * Maps categories saved before the client-approved list (e.g. in
+ * localStorage) onto it. Anything without an approved equivalent becomes
+ * unassigned.
+ */
+export function normalisePartnerServiceCategory(
+  category: string,
+): PartnerService["category"] {
+  if (isServiceCategoryName(category)) return category;
+  return LEGACY_PARTNER_SERVICE_CATEGORIES[category] ?? "";
+}
 
 export function partnerServiceStatusLabel(status: PartnerServiceStatus): string {
   switch (status) {
@@ -122,7 +142,7 @@ export function createMockPartnerServices(): PartnerService[] {
       id: "svc-coast-signature-bar",
       partnerId: "PW-PRT-COAST1",
       name: "Signature Mobile Cocktail Bar",
-      category: "Mobile Bar",
+      category: "Cocktail Bar",
       description:
         "Fully staffed cocktail bar with signature mixes, glassware, and coastal-ready setup for beach weddings and private dinners.",
       image: "/assets/services/mobile-bar-services.jpg",
@@ -154,7 +174,7 @@ export function createMockPartnerServices(): PartnerService[] {
       id: "svc-coast-sunset-sips",
       partnerId: "PW-PRT-COAST1",
       name: "Sunset Sips Experience",
-      category: "Mixologist",
+      category: "Cocktail Bar",
       description:
         "Intimate mixology session for smaller gatherings — welcome drinks, a short cocktail class, and plated canapés pairing.",
       image: "/assets/services/mixologist-services.jpg",
@@ -179,7 +199,7 @@ export function createMockPartnerServices(): PartnerService[] {
       id: "svc-coast-draft-mocktails",
       partnerId: "PW-PRT-COAST1",
       name: "Zero-Proof Mocktail Bar",
-      category: "Mobile Bar",
+      category: "Cocktail Bar",
       description:
         "Alcohol-free bar experience with house infusions and fruit-forward mocktails — still polishing the menu before launch.",
       image: "/assets/services/providers/bar-provider-1.jpg",
@@ -203,7 +223,7 @@ export function createMockPartnerServices(): PartnerService[] {
       id: "svc-glow-private-chef",
       partnerId: "PW-PRT-GLOW1",
       name: "Private Chef Experience",
-      category: "Catering",
+      category: "",
       description:
         "Home-style celebration catering with plated mains, side platters, and on-site plating for birthdays and intimate dinners.",
       image: "/assets/services/catering-services.jpg",
@@ -235,7 +255,7 @@ export function createMockPartnerServices(): PartnerService[] {
       id: "svc-glow-wedding-spread",
       partnerId: "PW-PRT-GLOW1",
       name: "Garden Wedding Spread",
-      category: "Catering",
+      category: "",
       description:
         "Celebration buffet built for garden weddings — live stations, vegetarian options, and coordinated plating with your décor team.",
       image: "/assets/services/providers/catering-provider-1.jpg",
@@ -265,7 +285,7 @@ export function createMockPartnerServices(): PartnerService[] {
       id: "svc-glow-inactive-brunch",
       partnerId: "PW-PRT-GLOW1",
       name: "Celebration Brunch Platter",
-      category: "Catering",
+      category: "",
       description:
         "Weekend brunch platters for smaller gatherings. Temporarily paused while kitchen capacity is rebalanced.",
       image: "/assets/services/providers/catering-provider-2.jpg",
@@ -289,7 +309,7 @@ export function createMockPartnerServices(): PartnerService[] {
       id: "svc-glow-draft-dessert",
       partnerId: "PW-PRT-GLOW1",
       name: "Dessert Table Styling",
-      category: "Event Décor",
+      category: "",
       description:
         "Styled dessert table with cake stands, floral accents, and sweet platters — draft listing while photos are refreshed.",
       image: "/assets/services/event-decorations.jpg",

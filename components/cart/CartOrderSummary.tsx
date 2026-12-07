@@ -14,7 +14,7 @@ export function CartOrderSummary({
   const itemLabel = itemCount === 1 ? "1 item" : `${itemCount} items`;
 
   return (
-    <aside className="rounded-[1.75rem] border border-black/10 bg-white p-5 shadow-[8px_8px_0_0_rgba(109,0,255,0.1)] sm:p-6 lg:sticky lg:top-28">
+    <aside className="overflow-hidden rounded-[1.75rem] border border-black/10 bg-white p-5 shadow-[8px_8px_0_0_rgba(109,0,255,0.1)] sm:p-6 lg:sticky lg:top-28">
       <h2 className="font-oswald text-xl font-semibold uppercase tracking-wide text-midnight-party">
         Order summary
       </h2>

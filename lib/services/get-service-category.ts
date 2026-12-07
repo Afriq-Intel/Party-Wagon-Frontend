@@ -1,7 +1,7 @@
+import { SERVICE_CATEGORY_SLUGS } from "@/lib/categories/service-categories";
 import {
   DEMO_SERVICE_CATEGORIES,
   DEMO_SERVICE_PROVIDERS,
-  SERVICE_CATEGORY_SLUGS,
 } from "@/lib/data/services-demo";
 import type {
   ServiceCategoryResponse,
@@ -9,11 +9,7 @@ import type {
   ServiceProvider,
 } from "@/types/services";
 
-export function isServiceCategorySlug(
-  value: string,
-): value is ServiceCategorySlug {
-  return (SERVICE_CATEGORY_SLUGS as string[]).includes(value);
-}
+export { isServiceCategorySlug } from "@/lib/categories/service-categories";
 
 /**
  * Service category data access layer.

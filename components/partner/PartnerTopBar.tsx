@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Bell, LogOut, Menu, Search } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth/auth-context";
+import { getLoginPathForRole } from "@/lib/auth/post-login";
 import {
   findPartnerAccountByEmail,
   getPartnerCapability,
@@ -82,13 +83,13 @@ export function PartnerTopBar({ onMenuClick }: PartnerTopBarProps) {
 
   async function handleLogout() {
     setProfileOpen(false);
-    await logout();
-    router.replace("/account");
+    const role = await logout();
+    router.replace(getLoginPathForRole(role));
   }
 
   return (
     <header className="sticky top-0 z-30 border-b border-black/5 bg-[#fbf8fa]/95 px-4 py-3 backdrop-blur sm:px-6 lg:px-8">
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex min-w-0 w-full items-center gap-2 sm:gap-3">
         <button
           type="button"
           onClick={onMenuClick}
@@ -191,7 +192,7 @@ export function PartnerTopBar({ onMenuClick }: PartnerTopBarProps) {
                 className="h-full w-full object-cover"
               />
             </span>
-            <span className="hidden min-w-0 text-left sm:block">
+            <span className="hidden max-w-[10rem] min-w-0 text-left sm:block">
               <span className="block truncate font-outfit text-[13px] font-semibold leading-tight text-midnight-party">
                 {displayName}
               </span>

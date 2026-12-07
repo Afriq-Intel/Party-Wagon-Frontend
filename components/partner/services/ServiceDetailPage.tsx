@@ -25,6 +25,7 @@ import {
   partnerServiceStatusHint,
   partnerServiceStatusLabel,
 } from "@/lib/data/partner-services";
+import { serviceCategoryLabel } from "@/lib/categories/service-categories";
 import { usePartnerServices } from "@/lib/partner/services-context";
 import {
   PARTNER_SERVICE_AVAILABILITIES,
@@ -55,7 +56,7 @@ type ServiceDetailMode = "view" | "edit" | "create";
 
 type DraftState = {
   name: string;
-  category: PartnerServiceCategory;
+  category: PartnerServiceCategory | "";
   description: string;
   image: string;
   priceGhs: string;
@@ -86,7 +87,7 @@ function serviceToDraft(service: PartnerService): DraftState {
 function createEmptyDraft(): DraftState {
   return {
     name: "",
-    category: "Catering",
+    category: "",
     description: "",
     image: "",
     priceGhs: "0",
@@ -589,6 +590,11 @@ export function ServiceDetailPage({
                     }
                     className={fieldClass}
                   >
+                    {draft.category ? null : (
+                      <option value="" disabled>
+                        Select a category
+                      </option>
+                    )}
                     {PARTNER_SERVICE_CATEGORIES.map((category) => (
                       <option key={category} value={category}>
                         {category}
@@ -632,7 +638,10 @@ export function ServiceDetailPage({
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
                 <ReadOnlyField label="Service name" value={draft.name} />
-                <ReadOnlyField label="Category" value={draft.category} />
+                <ReadOnlyField
+                  label="Category"
+                  value={serviceCategoryLabel(draft.category)}
+                />
                 <ReadOnlyField label="Duration" value={draft.duration} />
                 <div className="sm:col-span-2">
                   <ReadOnlyField

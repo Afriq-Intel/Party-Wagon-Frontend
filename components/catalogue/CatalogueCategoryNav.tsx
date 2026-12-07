@@ -43,8 +43,8 @@ export function CatalogueCategoryNav({
                 Shop by Category
               </h2>
               <p className="mt-2 max-w-xl font-outfit text-sm text-midnight-party/70 sm:text-base">
-                Tap a vibe: champagne, cold drinks, cocktails, beer, vodka,
-                party food, and more.
+                Tap a vibe: beers, sodas, malts, wine, whisky, tequila, and
+                more.
               </p>
             </div>
             {activeCategory ? (

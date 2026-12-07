@@ -11,7 +11,7 @@ import { getCatalogue } from "@/lib/catalogue/get-catalogue";
 export const metadata: Metadata = {
   title: "Party Essentials Catalogue | Party Wagon",
   description:
-    "Browse Party Wagon drinks, cocktails, soft drinks, beer, vodka, and party food. Find your party favourites and stack your cart.",
+    "Browse Party Wagon beers and cidars, soft drinks, malts, juices, wine, whisky, vodka, gin, tequila and more. Find your party favourites and stack your cart.",
 };
 
 function CatalogueFallback() {

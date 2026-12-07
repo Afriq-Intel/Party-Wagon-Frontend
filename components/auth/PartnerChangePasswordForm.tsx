@@ -5,15 +5,20 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
-import { useAuth } from "@/lib/auth/auth-context";
 import {
+  AuthApiError,
   completePartnerFirstLoginPasswordChange,
+} from "@/lib/auth/api";
+import { useAuth } from "@/lib/auth/auth-context";
+import { isAuthMockEnabled } from "@/lib/auth/mock";
+import {
   findPartnerAccountByEmail,
   getPartnerCapability,
   MOCK_PARTNER_TEMP_PASSWORD,
 } from "@/lib/auth/partner-mock-store";
-import { partnerCapabilityLabel } from "@/lib/data/operations-partner-applications";
+import { vendorRequiresFirstLoginPasswordChange } from "@/lib/auth/post-login";
 import { getDashboardPathForRole } from "@/lib/auth/roles";
+import { partnerCapabilityLabel } from "@/lib/data/operations-partner-applications";
 
 export function PartnerChangePasswordForm() {
   const router = useRouter();
@@ -21,6 +26,7 @@ export function PartnerChangePasswordForm() {
   const passwordId = useId();
   const confirmId = useId();
   const errorId = useId();
+  const mockEnabled = isAuthMockEnabled();
 
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -28,36 +34,70 @@ export function PartnerChangePasswordForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const partner = user ? findPartnerAccountByEmail(user.email) : undefined;
+  const partner =
+    mockEnabled && user ? findPartnerAccountByEmail(user.email) : undefined;
   const capability = partner
     ? getPartnerCapability(partner.partnerId)
     : null;
+  const displayName =
+    partner?.businessName ||
+    user?.profile?.preferred_name ||
+    user?.profile?.first_name ||
+    user?.email ||
+    null;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
 
-    if (!partner) {
+    if (!user || user.role !== "vendor") {
       setError("Partner account not found for this session.");
+      return;
+    }
+
+    if (!vendorRequiresFirstLoginPasswordChange(user)) {
+      router.replace(getDashboardPathForRole("vendor"));
+      return;
+    }
+
+    const trimmedPassword = password.trim();
+    const trimmedConfirm = confirm.trim();
+    if (trimmedPassword.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
+    if (trimmedPassword !== trimmedConfirm) {
+      setError("Password and confirmation do not match.");
       return;
     }
 
     setLoading(true);
     try {
-      const result = completePartnerFirstLoginPasswordChange(
-        partner.partnerId,
-        password,
-        confirm,
-      );
-      if (!result.ok) {
-        setError(result.error);
+      await completePartnerFirstLoginPasswordChange({
+        email: user.email,
+        newPassword: trimmedPassword,
+        confirmPassword: trimmedConfirm,
+      });
+
+      const nextUser = await refreshUser();
+      if (vendorRequiresFirstLoginPasswordChange(nextUser)) {
+        setError(
+          "Password was saved, but your session still requires a password change. Please try again.",
+        );
+        return;
+      }
+      if (!nextUser || nextUser.role !== "vendor") {
+        setError("Unable to refresh your session after the password change.");
         return;
       }
 
-      await refreshUser();
       router.replace(getDashboardPathForRole("vendor"));
-    } catch {
-      setError("Something went wrong. Please try again.");
+    } catch (err) {
+      if (err instanceof AuthApiError) {
+        setError(err.message);
+      } else {
+        setError("Something went wrong. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
@@ -110,32 +150,31 @@ export function PartnerChangePasswordForm() {
           <p className="mt-2.5 font-outfit text-[14px] leading-relaxed text-[#7a7380]">
             You must replace the temporary password before opening the partner
             dashboard.
-            {partner ? (
+            {displayName ? (
               <>
                 {" "}
                 Signed in as{" "}
                 <span className="font-semibold text-midnight-party">
-                  {partner.businessName}
+                  {displayName}
                 </span>
                 {capability ? (
-                  <>
-                    {" "}
-                    ({partnerCapabilityLabel(capability)})
-                  </>
+                  <> ({partnerCapabilityLabel(capability)})</>
                 ) : null}
                 .
               </>
             ) : null}
           </p>
 
-          <div
-            role="note"
-            className="mt-4 rounded-lg border border-dashed border-lilac-luster/40 bg-lilac-luster/5 px-3 py-2.5 font-outfit text-[12px] leading-relaxed text-midnight-party/80"
-          >
-            Temporary passwords are never shown in Operations. For this mock,
-            the initial password is{" "}
-            <span className="font-medium">{MOCK_PARTNER_TEMP_PASSWORD}</span>.
-          </div>
+          {mockEnabled ? (
+            <div
+              role="note"
+              className="mt-4 rounded-lg border border-dashed border-lilac-luster/40 bg-lilac-luster/5 px-3 py-2.5 font-outfit text-[12px] leading-relaxed text-midnight-party/80"
+            >
+              Temporary passwords are never shown in Operations. For this mock,
+              the initial password is{" "}
+              <span className="font-medium">{MOCK_PARTNER_TEMP_PASSWORD}</span>.
+            </div>
+          ) : null}
 
           <form
             onSubmit={handleSubmit}

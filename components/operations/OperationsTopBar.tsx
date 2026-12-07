@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Bell, LogOut, Menu } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth/auth-context";
+import { getLoginPathForRole } from "@/lib/auth/post-login";
 import {
   DASHBOARD_NOTIFICATIONS,
   MOCK_OPS_AVATAR,
@@ -98,8 +99,8 @@ export function OperationsTopBar({ onMenuClick }: OperationsTopBarProps) {
 
   async function handleLogout() {
     setProfileOpen(false);
-    await logout();
-    router.replace("/account");
+    const role = await logout();
+    router.replace(getLoginPathForRole(role));
   }
 
   return (
@@ -125,7 +126,7 @@ export function OperationsTopBar({ onMenuClick }: OperationsTopBarProps) {
         </p>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         <div className="relative" ref={notificationsRef}>
           <button
             type="button"
@@ -199,11 +200,11 @@ export function OperationsTopBar({ onMenuClick }: OperationsTopBarProps) {
               />
               <span className="sr-only">{initials || "PW"}</span>
             </span>
-            <span className="hidden text-left sm:block">
-              <span className="block font-outfit text-[13px] font-semibold leading-tight text-midnight-party">
+            <span className="hidden max-w-[10rem] min-w-0 text-left sm:block">
+              <span className="block truncate font-outfit text-[13px] font-semibold leading-tight text-midnight-party">
                 {displayName}
               </span>
-              <span className="block font-outfit text-[11px] leading-tight text-midnight-party/50">
+              <span className="block truncate font-outfit text-[11px] leading-tight text-midnight-party/50">
                 {roleLabel}
               </span>
             </span>
@@ -226,7 +227,7 @@ export function OperationsTopBar({ onMenuClick }: OperationsTopBarProps) {
                   />
                 </span>
                 <div className="min-w-0">
-                  <p className="font-outfit text-sm font-semibold text-midnight-party">
+                  <p className="truncate font-outfit text-sm font-semibold text-midnight-party">
                     {displayName}
                   </p>
                   <p className="truncate font-outfit text-[11px] text-midnight-party/50">

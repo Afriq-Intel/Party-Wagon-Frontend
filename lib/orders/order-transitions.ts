@@ -68,3 +68,26 @@ export function canApplyReviewDecision(
 ): boolean {
   return nextStatusForReviewDecision(current, decision) !== null;
 }
+
+/**
+ * Status a customer-initiated cancellation produces, or null when the
+ * transition is not allowed from the current status.
+ *
+ * Rule: customers may cancel only before fulfilment work has been
+ * approved. Once an order is `approved`, `rejected`, or already
+ * `cancelled`, the order leaves the customer's hands.
+ */
+export function nextStatusForCustomerCancellation(
+  current: OperationsOrderStatus,
+): OperationsOrderStatus | null {
+  if (current === "awaiting_review" || current === "needs_attention") {
+    return "cancelled";
+  }
+  return null;
+}
+
+export function canCancelOrderFromCustomer(
+  current: OperationsOrderStatus,
+): boolean {
+  return nextStatusForCustomerCancellation(current) !== null;
+}

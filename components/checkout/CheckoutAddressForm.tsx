@@ -131,7 +131,7 @@ export function CheckoutAddressForm({
       id={formId}
       onSubmit={onSubmit}
       noValidate
-      className="rounded-[1.75rem] border border-black/10 bg-white p-5 shadow-[8px_8px_0_0_rgba(109,0,255,0.08)] sm:p-6"
+      className="overflow-hidden rounded-[1.75rem] border border-black/10 bg-white p-5 shadow-[8px_8px_0_0_rgba(109,0,255,0.08)] sm:p-6"
     >
       <div className="border-b border-midnight-party/8 pb-5">
         <h2 className="font-oswald text-xl font-semibold uppercase tracking-wide text-midnight-party sm:text-2xl">

@@ -64,12 +64,18 @@ export type OperationsOrderActivityKind =
   | "cancelled"
   | "note";
 
+/** Who triggered an activity entry. Optional so existing seed/legacy
+ *  entries (built before actors were tracked) stay valid. */
+export type OperationsOrderActivityActor = "customer" | "ops" | "system";
+
 export type OperationsOrderActivity = {
   id: string;
   kind: OperationsOrderActivityKind;
   label: string;
   at: string;
   detail?: string | null;
+  /** Actor that produced this activity entry. */
+  actor?: OperationsOrderActivityActor;
 };
 
 /**

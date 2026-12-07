@@ -10,7 +10,7 @@ import { ServicesCta } from "@/components/services/ServicesCta";
 export const metadata: Metadata = {
   title: "Party Services | Party Wagon",
   description:
-    "DJ, mixtologist, catering, and mobile bar services, plus more vibes on the way. Party Wagon helps you organise memorable celebrations beyond drinks and food.",
+    "Bubra (draught beer), cocktail bar and khebab services. Party Wagon helps you organise memorable celebrations beyond drinks and food.",
 };
 
 export default function ServicesPage() {

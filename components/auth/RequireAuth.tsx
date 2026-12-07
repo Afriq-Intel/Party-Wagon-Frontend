@@ -4,12 +4,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useAuth } from "@/lib/auth/auth-context";
 import {
-  findPartnerAccountByEmail,
-  partnerRequiresPasswordChange,
-} from "@/lib/auth/partner-mock-store";
-import {
   getPostLoginPath,
   PARTNER_CHANGE_PASSWORD_PATH,
+  vendorRequiresFirstLoginPasswordChange,
 } from "@/lib/auth/post-login";
 import { getDashboardPathForRole } from "@/lib/auth/roles";
 import type { AuthRole } from "@/lib/auth/types";
@@ -93,11 +90,7 @@ export function RequirePartnerDashboardAuth({
   const router = useRouter();
   const { status, user } = useAuth();
 
-  const partner =
-    user?.role === "vendor"
-      ? findPartnerAccountByEmail(user.email)
-      : undefined;
-  const needsPasswordChange = partnerRequiresPasswordChange(partner);
+  const needsPasswordChange = vendorRequiresFirstLoginPasswordChange(user);
   const roleAllowed = user?.role === "vendor";
   const isAllowed =
     status === "authenticated" &&
@@ -156,11 +149,7 @@ export function RequirePartnerChangePasswordAuth({
   const router = useRouter();
   const { status, user } = useAuth();
 
-  const partner =
-    user?.role === "vendor"
-      ? findPartnerAccountByEmail(user.email)
-      : undefined;
-  const needsPasswordChange = partnerRequiresPasswordChange(partner);
+  const needsPasswordChange = vendorRequiresFirstLoginPasswordChange(user);
   const isAllowed =
     status === "authenticated" &&
     user?.role === "vendor" &&
